@@ -1,0 +1,68 @@
+export interface Movie {
+    id: number;
+    title: string;
+    englishTitle: string;
+    description: string;
+    director: string;
+    cast: string[];
+    genreIds: number[];
+    duration: number;
+    releaseDate: string;
+    rating: string;
+    language: string;
+    poster: string;
+    banner: string;
+    trailer: string;
+    status: 'now-showing' | 'coming-soon' | 'special-screening';
+    views: number;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export type HeroBanner =
+    | { type: 'event', image: string, title?: string, link?: string }
+    | { type: 'movie'; movie: Movie }
+
+export interface Banner {
+  id: number;
+  type: 'movie' | 'event';
+  title?: string;
+  image?: string;
+  link?: string;
+  movieId?: number;
+  order: number;
+  status: 'active' | 'inactive';
+  createdAt: string;
+}
+export interface Promotion {
+    id: number;
+    title: string;
+    description: string;
+    discount: number;
+    discountType: 'percentage' | 'fixed';
+    validFrom: string;
+    validTo: string;
+    image: string;
+    terms: string;
+    status: 'active' | 'inactive' | 'expired';
+}
+export interface News {
+    id: number;
+    title: string;
+    slug: string;
+    summary: string;
+    content: string;
+    image: string;
+    category: string;
+    publishDate: string;
+    author: string;
+    views: number;
+}
+export interface FilterParams {
+    search?: string;
+    status?: string;
+    category?: string;
+    city?: string;
+    date?: string;
+    [key: string]: any;
+}

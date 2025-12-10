@@ -4,6 +4,7 @@ import { ConfigProvider, Spin, theme } from 'antd';
 import { THEME_CONFIG } from '@config';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Suspense } from 'react';
+import HomePage from './pages/HomePage';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -46,7 +47,7 @@ function App() {
                         <Suspense fallback={<PageLoader />}>
                             <Routes>
                                 {/* <Route path="/" element= */}
-                                <Route path="/" element={<PageLoader />} />
+                                <Route path="/" element={<HomePage/>} />
                             </Routes>
                         </Suspense>
                     </BrowserRouter>
