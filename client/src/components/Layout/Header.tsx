@@ -13,6 +13,7 @@ import {
 import { useAuthStore } from '@routes/stores';
 import { APP_CONFIG, ROUTES } from '@config';
 import '../../styles/Header.css';
+import { useState, useEffect } from 'react';
 
 const { Header: AntHeader } = Layout;
 const { Search } = Input;
@@ -20,42 +21,44 @@ const { Search } = Input;
 const Header = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuthStore();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const isScrolled = window.scrollY > 50;
+      if (isScrolled !== scrolled) {
+        setScrolled(isScrolled);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [scrolled]);
 
   const menuItems = [
     {
       key: 'home',
-      icon: <HomeOutlined />,
       label: <Link to={ROUTES.HOME}>Trang chủ</Link>,
     },
     {
       key: 'movies',
-      icon: <VideoCameraOutlined />,
       label: <Link to={ROUTES.MOVIES}>Lịch chiếu</Link>,
     },
     {
-      key: 'cinemas',
-      icon: <ShopOutlined />,
-      label: <Link to={ROUTES.CINEMAS}>Rạp chiếu</Link>,
-    },
-    {
-      key: 'festivals',
-      icon: <CalendarOutlined />,
-      label: <Link to={ROUTES.FESTIVALS}>Liên hoan phim</Link>,
-    },
-    {
-      key: 'promotions',
-      icon: <GiftOutlined />,
-      label: <Link to={ROUTES.PROMOTIONS}>Khuyến mãi</Link>,
-    },
-    {
       key: 'news',
-      icon: <ReadOutlined />,
       label: <Link to={ROUTES.NEWS}>Tin tức</Link>,
     },
     {
+      key: 'promotions',
+      label: <Link to={ROUTES.PROMOTIONS}>Khuyến mãi</Link>,
+    },
+    {
       key: 'ticket-price',
-      icon: <ReadOutlined />,
       label: <Link to={ROUTES.TICKET_PRICE}>Giá vé</Link>,
+    },
+    {
+      key: 'festivals',
+      label: <Link to={ROUTES.FESTIVALS}>Liên hoan phim</Link>,
     },
   ];
 
@@ -103,30 +106,24 @@ const Header = () => {
   };
 
   return (
-    <AntHeader className="app-header">
+    <AntHeader className={`app-header ${scrolled ? 'scrolled' : ''}`}>
       <div className="header-container">
-        <div className="header-logo">
-          <Link to={ROUTES.HOME}>
-            <h1>{APP_CONFIG.NAME}</h1>
-          </Link>
+        <div className='header-container-box1'>
+          <div className="header-logo">
+            <Link to={ROUTES.HOME}>
+              <img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/3bfa50f9594a9d600eb60b8e26da9c6265136074.png" alt="" width={60} />
+            </Link>
+          </div>
+
+          <Menu
+            theme="dark"
+            mode="horizontal"
+            items={menuItems}
+            className="header-menu"
+          />
         </div>
 
-        <Menu
-          theme="dark"
-          mode="horizontal"
-          items={menuItems}
-          className="header-menu"
-        />
-
         <div className="header-actions">
-          <Search
-            placeholder="Tìm phim, rạp, liên hoan..."
-            allowClear
-            onSearch={handleSearch}
-            style={{ width: 250 }}
-            className="header-search"
-          />
-
           {isAuthenticated() ? (
             <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
               <div className="user-avatar">

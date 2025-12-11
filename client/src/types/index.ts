@@ -3,7 +3,6 @@ export interface Movie {
     title: string;
     englishTitle: string;
     description: string;
-    genres?: Genre[];
     director: string;
     cast: string[];
     genreIds: number[];
@@ -13,6 +12,7 @@ export interface Movie {
     language: string;
     poster: string;
     banner: string;
+    logo?: string;
     trailer: string;
     status: 'now-showing' | 'coming-soon' | 'special-screening';
     views: number;

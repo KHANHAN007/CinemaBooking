@@ -1,11 +1,10 @@
 import { Button, Carousel, Col, message, Row, Spin, Typography } from 'antd'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { moviesApi, newsApi, promotionsApi, bannersApi } from '@routes/services';
 import { Banner, HeroBanner, Movie, News, Promotion } from '@/types'
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@config';
 import '../styles/HomePage.css';
-import { RightOutlined } from '@ant-design/icons';
 import MovieCard from '@/components/Movie/MovieCard';
 const { Title } = Typography;
 function HomePage() {
@@ -15,6 +14,8 @@ function HomePage() {
     const [news, setNews] = useState<News[]>([]);
     const [banners, setBanners] = useState<Banner[]>([]);
     const [loading, setLoading] = useState(true);
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const mainCarouselRef = useRef<any>(null);
 
     const heroBanners: HeroBanner[] = banners.map((banner): HeroBanner => {
         if (banner.type === 'event') {
@@ -74,42 +75,69 @@ function HomePage() {
     return (
         <div className="home-page">
             <section className="hero-section">
-                <Carousel autoplay autoplaySpeed={1000} effect="fade" className="hero-carousel">
+                <Carousel
+                    ref={mainCarouselRef}
+                    autoplay
+                    autoplaySpeed={5000}
+                    effect="fade"
+                    className="hero-carousel"
+                    beforeChange={(from, to) => setCurrentSlide(to)}
+                >
                     {heroBanners.map((banner, index) => {
                         if (banner.type === 'event') {
                             return (
                                 <div key={index} className="hero-slide">
-                                    <div
-                                        className="hero-background hero-event"
-                                        style={{ backgroundImage: `url(${banner.image})` }}
-                                    />
+                                    <div className="slide-elements">
+                                        <div className="background-fade" style={{ backgroundImage: `url(${banner.image})` }} />
+                                        <div className="cover-fade">
+                                            <div className="cover-image">
+                                                <img src={banner.image} alt="Banner" loading="lazy" />
+                                            </div>
+                                        </div>
+                                        <div className="hero-vignette" />
+                                    </div>
                                 </div>
                             );
                         } else {
                             const movie = banner.movie;
                             return (
                                 <div key={index} className="hero-slide">
-                                    <div
-                                        className="hero-background"
-                                        style={{ backgroundImage: `url(${movie.banner || movie.poster})` }}
-                                    >
-                                        <div className="hero-overlay">
-                                            <div className="hero-content">
-                                                <Title level={1} className="hero-title">
-                                                    {movie.title}
-                                                </Title>
-                                                <p className="hero-description">{movie.description}</p>
-                                                <div className="hero-actions">
-                                                    <Link to={ROUTES.MOVIE_DETAIL.replace(':id', String(movie.id))}>
-                                                        <Button type="primary" size="large">
-                                                            Đặt vé ngay
-                                                        </Button>
-                                                    </Link>
-                                                    <Link to={ROUTES.MOVIE_DETAIL.replace(':id', String(movie.id))}>
-                                                        <Button size="large" className="btn-outline">
-                                                            Chi tiết
-                                                        </Button>
-                                                    </Link>
+                                    <div className="slide-elements">
+                                        <div className="background-fade" style={{ backgroundImage: `url(${movie.banner || movie.poster})` }} />
+                                        <div className="cover-fade">
+                                            <div className="cover-image">
+                                                <img src={movie.banner || movie.poster} alt={movie.title} loading="lazy" />
+                                            </div>
+                                        </div>
+                                        <div className="hero-vignette" />
+                                        <div className="safe-area">
+                                            <div className="slide-content">
+                                                <div className="media-item">
+                                                    {movie.logo ? (
+                                                        <div className="media-title-image">
+                                                            <img src={movie.logo} alt={movie.title} loading="lazy" />
+                                                        </div>
+                                                    ) : (
+                                                        <h3 className="media-title">
+                                                            <Link to={ROUTES.MOVIE_DETAIL.replace(':id', String(movie.id))}>{movie.title}</Link>
+                                                        </h3>
+                                                    )}
+                                                    {movie.englishTitle && (
+                                                        <h3 className="media-alias-title">
+                                                            <Link to={ROUTES.MOVIE_DETAIL.replace(':id', String(movie.id))}>{movie.englishTitle}</Link>
+                                                        </h3>
+                                                    )}
+                                                    <div className="hl-tags">
+                                                        <div className="tag-imdb"><span>{movie.rating || '8.5'}</span></div>
+                                                        <div className="tag-classic"><span>{new Date(movie.releaseDate).getFullYear() || '2024'}</span></div>
+                                                        <div className="tag-classic"><span>{movie.duration || '120'}p</span></div>
+                                                    </div>
+                                                    <div className="description lim-3">{movie.description}</div>
+                                                    <div className="touch">
+                                                        <Link className="button-play" to={ROUTES.MOVIE_DETAIL.replace(':id', String(movie.id))}>
+                                                            <i className="fa-solid fa-play"></i>
+                                                        </Link>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -119,6 +147,24 @@ function HomePage() {
                         }
                     })}
                 </Carousel>
+
+                {/* Thumbnail Navigation */}
+                <div className="hero-thumbnails">
+                    <div className="thumbnails-container">
+                        {heroBanners.map((banner, index) => {
+                            const image = banner.type === 'movie' ? (banner.movie.poster || banner.movie.banner) : banner.image;
+                            return (
+                                <div
+                                    key={index}
+                                    className={`thumbnail-item ${currentSlide === index ? 'active' : ''}`}
+                                    onClick={() => mainCarouselRef.current?.goTo(index)}
+                                >
+                                    <img src={image} alt={banner.type === 'movie' ? banner.movie.title : 'Banner'} />
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
             </section>
             <section className="section movies-section">
                 <Row gutter={[30, 16]}>
@@ -144,7 +190,7 @@ function HomePage() {
                                 </Row>
                             </div>
                             {comingSoonMovies.length > 0 && (
-                                <section className="movies-list">
+                                <div className="movies-list">
                                     <div className="section-header">
                                         <Title level={2} className='section-text'>
                                             <span className="section-icon"></span> Phim sắp chiếu
@@ -157,12 +203,12 @@ function HomePage() {
                                     </div>
                                     <Row gutter={[32, 24]}>
                                         {comingSoonMovies.map((movie) => (
-                                            <Col xs={12} sm={8} md={6} lg={4} key={movie.id}>
+                                            <Col xs={12} sm={8} md={6} key={movie.id}>
                                                 <MovieCard movie={movie} />
                                             </Col>
                                         ))}
                                     </Row>
-                                </section>
+                                </div>
                             )}
                         </div>
                     </Col>

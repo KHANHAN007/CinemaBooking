@@ -18,30 +18,19 @@ CREATE TABLE IF NOT EXISTS movies (
     description TEXT,
     director TEXT,
     cast TEXT, 
-    -- optional legacy column: comma-separated genre IDs or JSON string
     genre_ids TEXT,
     duration INTEGER,
     release_date DATE,
     rating TEXT,
     language TEXT,
     poster_url TEXT, 
-    banner_url TEXT, 
+    banner_url TEXT,
+    logo_url TEXT,
     trailer_url TEXT,
     status TEXT CHECK(status IN ('now-showing', 'coming-soon', 'ended')),
     views INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
--- Many-to-many relation between movies and genres
-CREATE TABLE IF NOT EXISTS movie_genres (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    movie_id INTEGER NOT NULL,
-    genre_id INTEGER NOT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (movie_id) REFERENCES movies(id) ON DELETE CASCADE,
-    FOREIGN KEY (genre_id) REFERENCES genres(id) ON DELETE CASCADE,
-    UNIQUE(movie_id, genre_id)
 );
 
 CREATE TABLE IF NOT EXISTS theaters (

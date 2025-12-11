@@ -9,8 +9,8 @@ body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #10141b;
-  color: rgba(255, 255, 255, 0.85);
+  background: #191b24;
+  color: rgba(255, 255, 255, 0.85); 
 }
 
 code {
