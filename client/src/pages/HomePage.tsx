@@ -1,10 +1,12 @@
-import { Button, Carousel, message, Spin, Typography } from 'antd'
+import { Button, Carousel, Col, message, Row, Spin, Typography } from 'antd'
 import { useEffect, useState } from 'react'
 import { moviesApi, newsApi, promotionsApi, bannersApi } from '@routes/services';
 import { Banner, HeroBanner, Movie, News, Promotion } from '@/types'
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@config';
 import '../styles/HomePage.css';
+import { RightOutlined } from '@ant-design/icons';
+import MovieCard from '@/components/Movie/MovieCard';
 const { Title } = Typography;
 function HomePage() {
     const [nowShowingMovies, setNowShowingMovies] = useState<Movie[]>([]);
@@ -75,7 +77,6 @@ function HomePage() {
                 <Carousel autoplay autoplaySpeed={1000} effect="fade" className="hero-carousel">
                     {heroBanners.map((banner, index) => {
                         if (banner.type === 'event') {
-                            // Event banner - just image, no overlay
                             return (
                                 <div key={index} className="hero-slide">
                                     <div
@@ -85,7 +86,6 @@ function HomePage() {
                                 </div>
                             );
                         } else {
-                            // Movie banner - with text overlay
                             const movie = banner.movie;
                             return (
                                 <div key={index} className="hero-slide">
@@ -119,6 +119,90 @@ function HomePage() {
                         }
                     })}
                 </Carousel>
+            </section>
+            <section className="section movies-section">
+                <Row gutter={[30, 16]}>
+                    <Col xs={24} lg={18}>
+                        <div className="main-content">
+                            <div className="movies-list">
+                                <div className="section-header">
+                                    <Title level={2} className='section-text'>
+                                        <span className="section-icon"></span> Phim đang chiếu
+                                    </Title>
+                                    <Link to={ROUTES.MOVIES}>
+                                        <Button type="link" className="view-all-btn">
+                                            Xem tất cả
+                                        </Button>
+                                    </Link>
+                                </div>
+                                <Row gutter={[32, 24]}>
+                                    {nowShowingMovies.map((movie) => (
+                                        <Col xs={12} sm={8} md={6} key={movie.id}>
+                                            <MovieCard movie={movie} />
+                                        </Col>
+                                    ))}
+                                </Row>
+                            </div>
+                            {comingSoonMovies.length > 0 && (
+                                <section className="movies-list">
+                                    <div className="section-header">
+                                        <Title level={2} className='section-text'>
+                                            <span className="section-icon"></span> Phim sắp chiếu
+                                        </Title>
+                                        <Link to={ROUTES.MOVIES}>
+                                            <Button type="link" className="view-all-btn">
+                                                Xem tất cả
+                                            </Button>
+                                        </Link>
+                                    </div>
+                                    <Row gutter={[32, 24]}>
+                                        {comingSoonMovies.map((movie) => (
+                                            <Col xs={12} sm={8} md={6} lg={4} key={movie.id}>
+                                                <MovieCard movie={movie} />
+                                            </Col>
+                                        ))}
+                                    </Row>
+                                </section>
+                            )}
+                        </div>
+                    </Col>
+
+                    <Col xs={24} lg={6}>
+                        <div className="sidebar">
+                            <div className="section-header">
+                                <Title level={2} className='section-text'>Khuyến mãi</Title>
+                                <Link to={ROUTES.PROMOTIONS}>
+                                    <Button type="link" className="view-all-btn">
+                                        Xem tất cả
+                                    </Button>
+                                </Link>
+                            </div>
+                            <div className="section-list">
+                                {promotions.slice(0, 3).map((promo) => (
+                                    <div key={promo.id} className="section-card">
+                                        <img src={promo.image} alt={promo.title} />
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="section-header" style={{ marginTop: 24 }}>
+                                <Title level={2} className='section-text'>Sự kiện</Title>
+                                <Link to={ROUTES.NEWS}>
+                                    <Button type="link" className="view-all-btn">
+                                        Xem tất cả
+                                    </Button>
+                                </Link>
+                            </div>
+                            <div className="section-list">
+                                {news.slice(0, 3).map((item) => (
+                                    <div key={item.id} className="section-card">
+                                        <img src={item.image} alt={item.title} />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </Col>
+                </Row>
             </section>
         </div>
     );

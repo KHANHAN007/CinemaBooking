@@ -3,6 +3,7 @@ export interface Movie {
     title: string;
     englishTitle: string;
     description: string;
+    genres?: Genre[];
     director: string;
     cast: string[];
     genreIds: number[];
@@ -24,15 +25,15 @@ export type HeroBanner =
     | { type: 'movie'; movie: Movie }
 
 export interface Banner {
-  id: number;
-  type: 'movie' | 'event';
-  title?: string;
-  image?: string;
-  link?: string;
-  movieId?: number;
-  order: number;
-  status: 'active' | 'inactive';
-  createdAt: string;
+    id: number;
+    type: 'movie' | 'event';
+    title?: string;
+    image?: string;
+    link?: string;
+    movieId?: number;
+    order: number;
+    status: 'active' | 'inactive';
+    createdAt: string;
 }
 export interface Promotion {
     id: number;
@@ -65,4 +66,27 @@ export interface FilterParams {
     city?: string;
     date?: string;
     [key: string]: any;
+}
+
+export interface Genre {
+    id: number;
+    name: string;
+    slug: string;
+    description: string;
+}
+export interface User {
+    id: number;
+    email: string;
+    password?: string;
+    fullName: string;
+    phone: string;
+    dateOfBirth: string;
+    gender: 'male' | 'female' | 'other';
+    role: 'admin' | 'user' | 'staff';
+    membershipLevel: 'bronze' | 'silver' | 'gold' | 'platinum';
+    points: number;
+    avatar?: string;
+    status: 'active' | 'inactive' | 'blocked';
+    createdAt: string;
+    updatedAt: string;
 }

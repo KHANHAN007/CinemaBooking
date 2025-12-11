@@ -50,3 +50,17 @@ export const ROUTES = {
   ABOUT: '/about',
   CONTACT: '/contact',
 };
+
+export const DATE_FORMAT = {
+  DISPLAY: 'DD/MM/YYYY',
+  DISPLAY_WITH_TIME: 'DD/MM/YYYY HH:mm',
+  API: 'YYYY-MM-DD',
+  TIME: 'HH:mm',
+};
+
+export const APP_CONFIG = {
+  NAME: import.meta.env.VITE_APP_NAME || 'NCC Cinema',
+  VERSION: import.meta.env.VITE_APP_VERSION || '1.0.0',
+  LOCALE: 'vi-VN',
+  CURRENCY: 'VND',
+};

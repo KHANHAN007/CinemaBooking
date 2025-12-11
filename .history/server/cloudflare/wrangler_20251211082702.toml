@@ -1,0 +1,17 @@
+name = "cinema-booking-api"
+main = "src/index.js"
+compatibility_date = "2024-12-11"
+
+[vars]
+ENVIRONMENT = "production"
+
+# KV Namespace bindings (nếu cần lưu trữ)
+# [[kv_namespaces]]
+# binding = "DB"
+# id = "your-kv-namespace-id"
+
+# D1 Database bindings (nếu dùng D1)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "cinema-db"
+# database_id = "your-database-id"

@@ -1,6 +1,13 @@
 import axiosInstance from './axios';
 import type {AxiosResponse } from 'axios';
-import { Banner, FilterParams, Movie, News, Promotion } from 'src/types';
+import { Banner, FilterParams, Genre, Movie, News, Promotion } from 'src/types';
+
+export const genresApi = {
+  getAll: (): Promise<AxiosResponse<Genre[]>> =>
+    axiosInstance.get('/genres'),
+  getById: (id: number): Promise<AxiosResponse<Genre>> =>
+    axiosInstance.get(`/genres/${id}`),
+};
 
 export const moviesApi = {
     getAll: (params?: FilterParams): Promise<AxiosResponse<Movie[]>> =>

@@ -1,10 +1,8 @@
-/* HomePage - Netflix Theme Design */
-
 .home-page {
   width: 100%;
   margin: 0;
   padding: 0;
-  background: #0a0a0a;
+  background: transparent;
 }
 
 .loading-container {
@@ -41,7 +39,7 @@
 .hero-event {
   background-size: contain;
   background-repeat: no-repeat;
-  background-color: #1a3a5c;
+  background-color: transparent;
 }
 
 .hero-overlay {
@@ -127,22 +125,25 @@
   transform: translateY(-2px);
 }
 
-/* Section Layouts */
 .section {
   margin-bottom: 64px;
   padding: 0 40px;
-  max-width: 1400px;
+  width: 95%;
   margin-left: auto;
   margin-right: auto;
 }
 
+.main-content{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    
+}
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 32px;
-  padding-bottom: 16px;
-  border-bottom: 2px solid rgba(229, 9, 20, 0.3);
+  margin-bottom: 16px;
 }
 
 .section-header h2 {
@@ -156,14 +157,23 @@
 }
 
 .section-icon {
-  font-size: 28px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  width: 28px;
+  height: 28px;
 }
 
-.view-all-btn {
-  color: #e50914 !important;
-  font-size: 16px !important;
-  font-weight: 500 !important;
-  transition: all 0.3s;
+.view-all-btn span {
+  color: #e1e2e3;
+  font-family: "montserrat", sans-serif;
+  font-size: var(--font-size-16, 16px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: var(--line-height-24, 24px);
+  text-decoration-style: solid;
+  text-decoration-skip-ink: auto;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
 }
 
 .view-all-btn:hover {
@@ -184,13 +194,12 @@
   margin: 64px auto;
 }
 
-.promotion-card {
+.section-card {
   border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
   transition: all 0.3s;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  height: 100%;
 }
 
 .promotion-card:hover {
@@ -198,9 +207,8 @@
   box-shadow: 0 16px 40px rgba(229, 9, 20, 0.4);
 }
 
-.promotion-card img {
+.section-card img {
   width: 100%;
-  height: 280px;
   object-fit: cover;
   display: block;
 }
@@ -258,7 +266,7 @@
   .section {
     padding: 0 24px;
   }
-  
+
   .hero-carousel {
     height: 400px;
   }
@@ -284,11 +292,11 @@
     padding: 0 32px;
     font-size: 16px;
   }
-  
+
   .section-header h2 {
     font-size: 26px !important;
   }
-  
+
   .section-icon {
     font-size: 24px;
   }
@@ -299,7 +307,7 @@
     padding: 0 16px;
     margin-bottom: 48px;
   }
-  
+
   .hero-carousel {
     height: 300px;
   }
@@ -332,31 +340,51 @@
     height: 44px;
     font-size: 15px;
   }
-  
+
   .section-header {
     margin-bottom: 24px;
   }
-  
+
   .section-header h2 {
     font-size: 22px !important;
   }
-  
+
   .section-icon {
     font-size: 20px;
   }
-  
+
   .view-all-btn {
     font-size: 14px !important;
   }
-  
-  .promotion-card img,
+
+  .section-card img,
   .event-card img {
     height: 200px;
   }
-  
+
   .promotions-section,
   .events-section {
     padding: 32px 16px;
     margin: 48px auto;
   }
+}
+
+.movies-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.section-list {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.section-text {
+  color: #fff;
+  font-family: "montserrat", sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 28px; /* 140% */
 }
