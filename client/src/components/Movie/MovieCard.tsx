@@ -58,14 +58,9 @@ const MovieCard = ({ movie }: MovieCardProps) => {
                                 className="action-button favorite-button"
                                 onClick={handleFavoriteClick}
                             />
-                            <Button
-                                type="primary"
-                                shape="circle"
-                                size="large"
-                                icon={<PlayCircleOutlined />}
-                                className="play-button"
-                                onClick={handlePlayClick}
-                            />
+                            <Button className="button-play" onClick={handlePlayClick}>
+                                <i className="fa-solid fa-play"></i>
+                            </Button>
                             <Button
                                 type="text"
                                 shape="circle"

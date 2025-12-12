@@ -5,7 +5,9 @@ import { THEME_CONFIG } from '@config';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Suspense } from 'react';
 import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
 import UserLayout from './components/Layout/UserLayout';
+import { RegisterPage } from './routes';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -48,7 +50,9 @@ function App() {
                         <Suspense fallback={<PageLoader />}>
                             <Routes>
                                 <Route path="/" element={<UserLayout />}>
-                                    <Route path="/" element={<HomePage />} />
+                                    <Route index element={<HomePage />} />
+                                    <Route path="/login" element={<LoginPage />} />
+                                    <Route path="register" element={<RegisterPage />} />
                                 </Route>
                             </Routes>
                         </Suspense>

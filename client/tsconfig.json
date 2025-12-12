@@ -24,16 +24,19 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@config": ["./src/config/index.ts"],
+      "@components/*": ["./src/components/*"],
+      "@pages/*": ["./src/pages/*"],
       "@services/*": ["./src/services/*"],
-      "@routes/*": ["./src/routers/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@utils": ["./src/utils/index.ts"],
+      "@utils/*": ["./src/utils/*"],
       "@store/*": ["./src/store/*"],
-      "@hooks/*": ["./src/hooks/*"]
-    },
-
-    /* Interop */
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true
+      "@routes": ["./src/routers/index.tsx"],
+      "@routes/*": ["./src/routes/*"],
+      "@config": ["./src/config/index.ts"],
+      "@constants": ["./src/constants/index.ts"],
+      "@assets/*": ["./src/assets/*"]
+    }
   },
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]

@@ -1,5 +1,5 @@
 import { Layout, Menu, Button, Dropdown, Avatar, Input, MenuProps } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   HomeOutlined,
   VideoCameraOutlined,
@@ -20,8 +20,10 @@ const { Search } = Input;
 
 const Header = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, isAuthenticated, logout } = useAuthStore();
   const [scrolled, setScrolled] = useState(false);
+  const isHomePage = location.pathname === '/';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -62,6 +64,17 @@ const Header = () => {
     },
   ];
 
+  const getSelectedKey = () => {
+    const path = location.pathname;
+    if (path === ROUTES.HOME) return 'home';
+    if (path === ROUTES.MOVIES) return 'movies';
+    if (path === ROUTES.NEWS) return 'news';
+    if (path === ROUTES.PROMOTIONS) return 'promotions';
+    if (path === ROUTES.TICKET_PRICE) return 'ticket-price';
+    if (path === ROUTES.FESTIVALS) return 'festivals';
+    return '';
+  };
+
   const userMenuItems: MenuProps['items'] = isAuthenticated()
     ? [
       {
@@ -99,14 +112,9 @@ const Header = () => {
       },
     ];
 
-  const handleSearch = (value: string) => {
-    if (value.trim()) {
-      navigate(`${ROUTES.MOVIES}?search=${encodeURIComponent(value)}`);
-    }
-  };
 
   return (
-    <AntHeader className={`app-header ${scrolled ? 'scrolled' : ''}`}>
+    <AntHeader className={`app-header ${isHomePage && !scrolled ? '' : 'scrolled'}`}>
       <div className="header-container">
         <div className='header-container-box1'>
           <div className="header-logo">
@@ -119,6 +127,7 @@ const Header = () => {
             theme="dark"
             mode="horizontal"
             items={menuItems}
+            selectedKeys={[getSelectedKey()]}
             className="header-menu"
           />
         </div>

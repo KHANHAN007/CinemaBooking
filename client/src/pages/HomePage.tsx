@@ -1,12 +1,13 @@
 import { Button, Carousel, Col, message, Row, Spin, Typography } from 'antd'
 import { useEffect, useState, useRef } from 'react'
-import { moviesApi, newsApi, promotionsApi, bannersApi } from '@routes/services';
+import { moviesApi } from '@services/api/movies.api';
+import { newsApi, promotionsApi } from '@services/api/common.api';
+import { bannersApi } from '@services/api/banners.api';
 import { Banner, HeroBanner, Movie, News, Promotion } from '@/types'
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@config';
 import '../styles/HomePage.css';
 import MovieCard from '@/components/Movie/MovieCard';
-import { CaretRightOutlined } from '@ant-design/icons';
 const { Title } = Typography;
 function HomePage() {
     const [nowShowingMovies, setNowShowingMovies] = useState<Movie[]>([]);
@@ -139,11 +140,11 @@ function HomePage() {
                                                             <i className="fa-solid fa-play"></i>
                                                         </Link>
                                                         <div className="touch-group">
-                                                            <div className="item">
-                                                                <i className="fa-solid fa-heart"></i>
+                                                            <div className="item"  style={{borderRight:'2px solid #ffffff10'}}>
+                                                                <i className="fa-solid fa-heart" style={{ border:'none'}} ></i>
                                                             </div>
                                                             <div className="item">
-                                                                <i className="fa-solid fa-info"></i>
+                                                                <i className="fa-solid fa-info" style={{ border:'none'}}></i>
                                                             </div>
                                                         </div>
                                                     </div>

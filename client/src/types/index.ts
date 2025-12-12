@@ -90,3 +90,68 @@ export interface User {
     createdAt: string;
     updatedAt: string;
 }
+
+export interface LoginFormValues {
+    email: string;
+    password: string;
+    remember?: boolean;
+}
+
+export interface TicketPrice {
+    id: number;
+    seatType: 'standard' | 'vip' | 'couple';
+    dayType: 'weekday' | 'weekend' | 'holiday';
+    screenType: 'IMAX' | '4DX' | '2D' | '3D';
+    price: number;
+}
+
+export interface Rating {
+    id: number;
+    movieId: number;
+    userId?: number;
+    userName: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+}
+
+export interface Festival {
+    id: number;
+    title: string;
+    slug: string;
+    description: string;
+    startDate: string;
+    endDate: string;
+    venue: string;
+    image: string;
+    banner: string;
+    movies: {
+        title: string;
+        country: string;
+        duration: number;
+        date: string;
+    }[];
+    status: 'upcoming' | 'ongoing' | 'ended';
+}
+
+export interface Payment {
+    id: number;
+    bookingId: number;
+    userId: number;
+    method: string;
+    amount: number;
+    status: 'pending' | 'completed' | 'failed' | 'refunded';
+    transactionId: string;
+    paymentDate: string;
+    createdAt: string;
+}
+
+export interface RegisterFormValues {
+    email: string;
+    password: string;
+    confirmPassword: string;
+    fullName: string;
+    phone: string;
+    dateOfBirth: any;
+    gender: 'male' | 'female' | 'other';
+}

@@ -4,6 +4,7 @@ export {
     moviesApi,
     newsApi,
     promotionsApi,
+    authApi,
     bannersApi,
 } from '@services/api';
 

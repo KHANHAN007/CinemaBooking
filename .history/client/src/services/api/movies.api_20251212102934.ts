@@ -1,0 +1,52 @@
+import axiosInstance from '../axios';
+import type { AxiosResponse } from 'axios';
+import type { Movie, FilterParams } from '../../types';
+
+/**
+ * Movies API
+ * Public APIs for browsing movies
+ */
+export const moviesApi = {
+    /**
+     * Get all movies with optional filters
+     * @param params - filter parameters (status, genre, etc.)
+     */
+    getAll: (params?: FilterParams): Promise<AxiosResponse<Movie[]>> =>
+        axiosInstance.get('/movies', { params }),
+
+    /**
+     * Get movie by ID
+     * @param id - movie ID
+     */
+    getById: (id: number): Promise<AxiosResponse<Movie>> =>
+        axiosInstance.get(`/movies/${id}`),
+
+    /**
+     * Search movies by keyword
+     * @param query - search query
+     */
+    search: (query: string): Promise<AxiosResponse<Movie[]>> =>
+        axiosInstance.get('/movies/search', { params: { q: query } }),
+
+    /**
+     * Get movies showing in a specific theater
+     * @param theaterId - theater ID
+     */
+    getByTheater: (theaterId: number): Promise<AxiosResponse<Movie[]>> =>
+        axiosInstance.get(`/movies/theater/${theaterId}`),
+
+    getNowShowing: (): Promise<AxiosResponse<Movie[]>> =>
+        axiosInstance.get('/movies', { params: { status: 'now-showing' } }),
+
+    getComingSoon: (): Promise<AxiosResponse<Movie[]>> =>
+        axiosInstance.get('/movies', { params: { status: 'coming-soon' } }),
+
+    create: (data: Partial<Movie>): Promise<AxiosResponse<Movie>> =>
+        axiosInstance.post('/movies', data),
+
+    update: (id: number, data: Partial<Movie>): Promise<AxiosResponse<Movie>> =>
+        axiosInstance.patch(`/movies/${id}`, data),
+
+    delete: (id: number): Promise<AxiosResponse<void>> =>
+        axiosInstance.delete(`/movies/${id}`),
+};
