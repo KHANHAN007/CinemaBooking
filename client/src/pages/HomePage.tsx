@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '@config';
 import '../styles/HomePage.css';
 import MovieCard from '@/components/Movie/MovieCard';
+import { CaretRightOutlined } from '@ant-design/icons';
 const { Title } = Typography;
 function HomePage() {
     const [nowShowingMovies, setNowShowingMovies] = useState<Movie[]>([]);
@@ -78,7 +79,7 @@ function HomePage() {
                 <Carousel
                     ref={mainCarouselRef}
                     autoplay
-                    autoplaySpeed={5000}
+                    autoplaySpeed={3000}
                     effect="fade"
                     className="hero-carousel"
                     beforeChange={(from, to) => setCurrentSlide(to)}
@@ -137,6 +138,14 @@ function HomePage() {
                                                         <Link className="button-play" to={ROUTES.MOVIE_DETAIL.replace(':id', String(movie.id))}>
                                                             <i className="fa-solid fa-play"></i>
                                                         </Link>
+                                                        <div className="touch-group">
+                                                            <div className="item">
+                                                                <i className="fa-solid fa-heart"></i>
+                                                            </div>
+                                                            <div className="item">
+                                                                <i className="fa-solid fa-info"></i>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -147,8 +156,6 @@ function HomePage() {
                         }
                     })}
                 </Carousel>
-
-                {/* Thumbnail Navigation */}
                 <div className="hero-thumbnails">
                     <div className="thumbnails-container">
                         {heroBanners.map((banner, index) => {

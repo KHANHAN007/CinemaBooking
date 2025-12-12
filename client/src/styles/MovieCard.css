@@ -25,6 +25,8 @@
   padding-top: 110%;
   overflow: hidden;
   background: transparent;
+  height: 450px;
+  border-radius: 8px;
 }
 
 .movie-card-cover img {
@@ -47,7 +49,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: transparent;
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,12 +61,47 @@
   opacity: 1;
 }
 
+.movie-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .play-button {
   background: #e50914 !important;
   border-color: #e50914 !important;
   width: 60px !important;
   height: 60px !important;
   font-size: 32px;
+  transition: all 0.3s;
+}
+
+.play-button:hover {
+  background: #f40612 !important;
+  transform: scale(1.1);
+}
+
+.action-button {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #fff !important;
+  width: 48px !important;
+  height: 48px !important;
+  font-size: 24px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s;
+}
+
+.action-button:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  transform: scale(1.1);
+}
+
+.favorite-button.ant-btn-text:has(.anticon-heart-filled) {
+  background: rgba(229, 9, 20, 0.3) !important;
+  border-color: #e50914 !important;
+  color: #e50914 !important;
 }
 
 .movie-rating-tag {
