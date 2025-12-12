@@ -1,0 +1,14 @@
+{
+  "name": "cinema-booking-cloudflare",
+  "version": "1.0.0",
+  "description": "Cinema Booking API on Cloudflare Workers",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "keywords": ["cloudflare", "workers", "cinema", "api"],
+  "author": "",
+  "license": "MIT"
+}

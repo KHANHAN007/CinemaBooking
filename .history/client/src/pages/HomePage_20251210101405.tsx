@@ -1,0 +1,73 @@
+import { Carousel } from 'antd'
+import { useEffect, useState } from 'react'
+import { moviesApi, newsApi, promotionsApi, bannersApi} from '@routes/services';
+import { Banner, HeroBanner, Movie, News, Promotion } from '@/types'
+
+
+function HomePage() {
+    const [nowShowingMovies, setNowShowingMovies] = useState<Movie[]>([]);
+    const [comingSoonMovies, setComingSoonMovies] = useState<Movie[]>([]);
+    const [promotions, setPromotions] = useState<Promotion[]>([]);
+    const [news, setNews] = useState<News[]>([]);
+    const [banners, setBanners] = useState<Banner[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const heroBanners: HeroBanner[] = banners.map((banner): HeroBanner => {
+        if (banner.type === 'event') {
+            return {
+                type: 'event',
+                image: banner.image || '',
+                title: banner.title,
+                link: banner.link,
+            }
+        } else {
+            const movie = nowShowingMovies.find(m => m.id === banner.movieId);
+            if (movie) {
+                return {
+                    type: 'movie',
+                    movie: movie,
+                };
+            }
+            return {
+                type: 'event',
+                image: '',
+            }
+        }
+    }).filter(b => b.type === 'movie' || b.image);
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const [nowShowing, comingSoon, promotionsData, newsData, bannersData] = await Promise.all([
+                moviesApi.getNowShowing(),
+                moviesApi.getComingSoon(),
+                promotionsApi.getActive(),
+                newsApi.getLatest(6),
+                bannersApi.getActive(),
+            ]);
+            setNowShowingMovies(nowShowing);
+            setComingSoonMovies(comingSoon);
+            setPromotions(promotionsData);
+            setNews(newsData);
+            setBanners(bannersData);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        } finally {
+            setLoading(false);
+        }
+    }
+    return (
+        <div className="home-page">
+            <section className="hero-section">
+                <Carousel autoplay autoplaySpeed={5000} effect='fade' className='hero-carousel'>
+                    { }
+                </Carousel>
+            </section>
+        </div>
+    );
+}
+
+export default HomePage

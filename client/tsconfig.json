@@ -23,7 +23,12 @@
     /* Path mapping */
     "baseUrl": ".",
     "paths": {
-      "@config": ["./src/config/index.ts"]
+      "@/*": ["./src/*"],
+      "@config": ["./src/config/index.ts"],
+      "@services/*": ["./src/services/*"],
+      "@routes/*": ["./src/routers/*"],
+      "@store/*": ["./src/store/*"],
+      "@hooks/*": ["./src/hooks/*"]
     },
 
     /* Interop */
