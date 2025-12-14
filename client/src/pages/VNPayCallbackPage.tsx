@@ -4,7 +4,7 @@ import { Result, Button, Spin, Descriptions, Card } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import { vnpayApi, getVNPayMessage } from '@services/api/vnpay.api';
 import { ROUTES } from '@config';
-import '../../styles/PaymentPage.css';
+import '../styles/PaymentPage.css';
 
 const VNPayCallbackPage = () => {
     const navigate = useNavigate();

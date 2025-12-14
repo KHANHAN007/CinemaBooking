@@ -10,7 +10,7 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { ticketApi } from '@services/api/ticket.api';
-import '../styles/TicketDisplay.css';
+import '../../styles/TicketDisplay.css';
 import { TicketData } from '@/types';
 
 interface TicketDisplayProps {

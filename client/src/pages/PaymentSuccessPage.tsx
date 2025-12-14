@@ -4,7 +4,7 @@ import { Result, Button, Card, message, Space } from 'antd';
 import { CheckCircleOutlined, HomeOutlined, UserOutlined } from '@ant-design/icons';
 import { ROUTES } from '@config';
 import TicketDisplay from '@components/Booking/TicketDisplay';
-import '../../styles/PaymentSuccessPage.css';
+import '../styles/PaymentSuccessPage.css';
 
 const PaymentSuccessPage = () => {
   const navigate = useNavigate();
