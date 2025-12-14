@@ -1,7 +1,4 @@
-/**
- * Cloudflare Worker for Cinema Booking API
- * Using Cloudflare D1 + R2 Storage
- */
+
 
 export default {
     async fetch(request, env, ctx) {
