@@ -10,8 +10,14 @@
 }
 
 .app-header.scrolled {
-  background: #10141b;
-  backdrop-filter: blur(10px);
+  background: rgba(16, 20, 27, 0.75);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.app-header.reduced-opacity {
+  background: rgba(16, 20, 27, 0.75);
+  backdrop-filter: blur(20px) saturate(180%);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -45,6 +51,7 @@
   display: flex;
   align-items: center;
 }
+
 .header-menu {
   flex: 1;
   border: none;
@@ -118,6 +125,7 @@
   display: flex;
   gap: 8px;
 }
+
 .auth-buttons .ant-btn-default {
   color: var(--color-grey-97, #fef2f2);
   text-align: center;
@@ -129,6 +137,7 @@
   border-radius: 9999px;
   border: solid 1px #ffffff;
 }
+
 .auth-buttons .ant-btn-primary {
   color: var(--color-grey-97, #fef2f2);
   text-align: center;

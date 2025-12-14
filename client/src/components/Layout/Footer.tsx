@@ -12,98 +12,38 @@ import { APP_CONFIG, ROUTES } from '@config';
 import '../../styles/Footer.css';
 
 const { Footer: AntFooter } = Layout;
-const { Title, Text, Paragraph } = Typography;
+// const { Title, Text, Paragraph } = Typography;
 
 const Footer = () => {
   return (
     <AntFooter className="app-footer">
       <div className="footer-container">
-        <Row gutter={[32, 32]}>
-          <Col xs={24} sm={12} md={6}>
-            <Title level={4} className="footer-title">
-              {APP_CONFIG.NAME}
-            </Title>
-            <Paragraph className="footer-description">
-              Hệ thống đặt vé xem phim trực tuyến hàng đầu Việt Nam.
-              Trải nghiệm đặt vé nhanh chóng, tiện lợi và an toàn.
-            </Paragraph>
-            <Space size="large">
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
-                <FacebookOutlined style={{ fontSize: 24 }} />
-              </a>
-              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">
-                <YoutubeOutlined style={{ fontSize: 24 }} />
-              </a>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-                <InstagramOutlined style={{ fontSize: 24 }} />
-              </a>
-            </Space>
-          </Col>
-
-          <Col xs={24} sm={12} md={6}>
-            <Title level={4} className="footer-title">
-              Danh mục
-            </Title>
-            <ul className="footer-links">
-              <li><Link to={ROUTES.MOVIES}>Lịch chiếu</Link></li>
-              <li><Link to={ROUTES.CINEMAS}>Rạp chiếu</Link></li>
-              <li><Link to={ROUTES.FESTIVALS}>Liên hoan phim</Link></li>
-              <li><Link to={ROUTES.PROMOTIONS}>Khuyến mãi</Link></li>
-              <li><Link to={ROUTES.NEWS}>Tin tức</Link></li>
-              <li><Link to={ROUTES.TICKET_PRICE}>Giá vé</Link></li>
-            </ul>
-          </Col>
-
-          <Col xs={24} sm={12} md={6}>
-            <Title level={4} className="footer-title">
-              Chính sách
-            </Title>
-            <ul className="footer-links">
-              <li><Link to="/terms">Điều khoản sử dụng</Link></li>
-              <li><Link to="/privacy">Chính sách bảo mật</Link></li>
-              <li><Link to="/refund">Chính sách hoàn tiền</Link></li>
-              <li><Link to="/faq">Câu hỏi thường gặp</Link></li>
-            </ul>
-          </Col>
-
-          <Col xs={24} sm={12} md={6}>
-            <Title level={4} className="footer-title">
-              Liên hệ
-            </Title>
-            <Space direction="vertical" className="footer-contact">
-              <Text>
-                <EnvironmentOutlined /> 84 Láng Hạ, Ba Đình, Hà Nội
-              </Text>
-              <Text>
-                <PhoneOutlined /> Điện thoại: 024.35142 - Fax: 024.35142
-              </Text>
-              <Text>
-                <MailOutlined /> Email: contact@ncc.vn
-              </Text>
-            </Space>
-          </Col>
-        </Row>
-
-        <div className="footer-bottom">
-          <Row justify="space-between" align="middle">
-            <Col>
-              <Text className="footer-copyright">
-                © {new Date().getFullYear()} {APP_CONFIG.NAME}. All rights reserved.
-              </Text>
-            </Col>
-            <Col>
-              <Text className="footer-legal">
-                Cơ quan chủ quản: BỘ VĂN HÓA, THỂ THAO VÀ DU LỊCH
-              </Text>
-            </Col>
-          </Row>
-          <Paragraph className="footer-legal-text">
-            Bản quyền thuộc Trung tâm Chiếu phim Quốc gia - Giấy phép số:
-            25/GP-TTĐT ngày 31/8/2020 - Chịu trách nhiệm Nội dung: Ông Đức Trung - Giám đốc
-          </Paragraph>
-          <Paragraph className="footer-legal-text">
-            Địa chỉ: 87 Láng Hạ, Quận Ba Đình, Tp Hà Nội - Điện thoại: 024.35142778
-          </Paragraph>
+        <div className='footer-link'>
+          <span className='footer-link-item'>Chính sách</span>
+          <span className='footer-link-item'>Lịch chiếu</span>
+          <span className='footer-link-item'>Tin tức</span>
+          <span className='footer-link-item'>Giá vé</span>
+          <span className='footer-link-item'>Hỏi đáp</span>
+          <span className='footer-link-item'>Liên hệ</span>
+        </div>
+        <div className='footer-logo'>
+          <div className='footer-logo-social'>
+            <a href="https://www.facebook.com/chieuphimquocgiavn/?locale=vi_VN" target="_blank" className='logo-social'><i className="fa-brands fa-square-facebook" style={{ color: "#3A569E", fontSize: "30px", lineHeight: '0.7' }}></i></a>
+            <a href="https://oa.zalo.me/ttcpqg" target='_blank'><img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/zalo.png" alt="" style={{ width: '27px' }} /></a>
+            <a href="https://www.youtube.com/@TrungtamChieuphimQuocgiaNCC" target="_blank"><i className="fa-brands fa-youtube" style={{ color: "#FF0000", fontSize: "34px", lineHeight: '0.7' }}></i></a>
+          </div>
+          <div className='platfromDownload'>
+            <a href="https://play.google.com/store/apps/details?id=vn.com.chieuphimquocgia.app&hl=en_US" target="_blank" style={{ display: 'flex', alignContent: 'center', justifyContent: 'center' }}><img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/googleplay.png" alt="Google Play" style={{ width: '120px' }} /></a>
+            <a href="https://apps.apple.com/vn/app/chi%E1%BA%BFu-phim-qu%E1%BB%91c-gia-ncc/id6446946150" target="_blank" style={{ display: 'flex', alignContent: 'center', justifyContent: 'center' }}><img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/appstore.png" alt="App Store" style={{ width: '115px' }} /></a>
+            <img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/bocongthuong.png" alt="" style={{ width: '120px' }} />
+          </div>
+        </div>
+        <div className='footer-contact'>
+          <span>Cơ quan chủ quản: BỘ VĂN HÓA, THỂ THAO VÀ DU LỊCH </span>
+          <span>Bản quyền thuộc Trung tâm Chiếu phim Quốc gia. </span>
+          <span>Giấy phép số: 224/GP- TTĐT ngày 31/8/2010 - Chịu trách nhiệm: Vũ Đức Tùng – Giám đốc. </span>
+          <span>Địa chỉ: 87 Láng Hạ, Quận Ba Đình, Tp. Hà Nội - Điện thoại: 024.35141791</span>
+          <span> © 2023 By NCC - All rights reserved.</span>
         </div>
       </div>
     </AntFooter>

@@ -2,10 +2,9 @@ import { ROUTES } from '@/config';
 import { authApi } from '@/services/api';
 import { useAuthStore } from '@/store/authStore';
 import { RegisterFormValues } from '@/types';
-import { LockOutlined, MailOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Card, DatePicker, Form, Input, message, Radio, Typography } from 'antd';
+import { Button, DatePicker, Form, Input, message, Radio, Typography } from 'antd';
 import React, { useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import dayjs from 'dayjs';
 import '../styles/RegisterPage.css';
 
@@ -13,8 +12,10 @@ const { Title, Text } = Typography;
 
 function RegisterPage() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [form] = Form.useForm();
     const [loading, setLoading] = React.useState(false);
+    const [showSplash, setShowSplash] = React.useState(true);
     const { setAuth, isAuthenticated, user } = useAuthStore();
 
     useEffect(() => {
@@ -27,13 +28,22 @@ function RegisterPage() {
         }
     }, [isAuthenticated, user, navigate]);
 
+    useEffect(() => {
+        // Splash screen animation: logo hiện lên 2s rồi ẩn đi
+        const timer = setTimeout(() => {
+            setShowSplash(false);
+        }, 2000);
+        return () => clearTimeout(timer);
+    }, []);
+
     const handleRegister = async (values: RegisterFormValues) => {
         try {
             setLoading(true);
             const response = await authApi.register({
                 email: values.email,
                 password: values.password,
-                fullName: values.fullName,
+                firstName: values.firstName,
+                lastName: values.lastName,
                 phone: values.phone,
                 dateOfBirth: values.dateOfBirth.format('YYYY-MM-DD'),
                 gender: values.gender,
@@ -46,7 +56,15 @@ function RegisterPage() {
             const { user, token } = response.data;
             setAuth(user, token);
             message.success('Đăng ký thành công! Chào mừng bạn đến với NCC Cinema');
-            navigate(ROUTES.HOME);
+
+            // Check if there's a return URL from modal
+            const returnUrl = location.state?.returnUrl;
+
+            if (returnUrl) {
+                navigate(returnUrl, { replace: true });
+            } else {
+                navigate(ROUTES.HOME);
+            }
         } catch (error: any) {
             console.error('Register error:', error);
             message.error(error.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại.');
@@ -55,12 +73,34 @@ function RegisterPage() {
         }
     };
     return (
-        <div className="register-page">
-            <div className="register-container">
-                <Card className="register-card">
+        <div className="register-container">
+            {showSplash && (
+                <div className="splash-screen">
+                    <img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/upscalemedia-transformed.png" alt="Logo" className='splash-logo' />
+                </div>
+            )}
+            <div className="register-form-section" style={{ opacity: showSplash ? 0 : 1, transition: 'opacity 0.5s ease-in' }}>
+                <img src="https://assets.nflxext.com/ffe/siteui/vlv3/29b665f6-0a62-4745-b9c2-f617fb7eadc6/web/VN-vi-20251208-TRIFECTA-perspective_67536d38-6500-4285-ba98-5a16ea321fd5_large.jpg" alt="" />
+                <img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/line.png" alt="" />
+                <div className='introduction'>
+                    <img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/upscalemedia-transformed.png" alt="" />
+                    <h2>Welcome to NCC Cinema</h2>
+                    <p>Experience the magic of movies with us. Join now to explore a world of entertainment, exclusive offers, and unforgettable cinematic moments!</p>
+                </div>
+                <div className="register-form-wrapper">
                     <div className="register-header">
-                        <Title level={2}>Đăng ký tài khoản</Title>
-                        <Text type="secondary">Tạo tài khoản mới để bắt đầu đặt vé</Text>
+                        <Title level={3} style={{
+                            color: '#fff', marginBottom: 5, background: "linear-gradient(244deg, #fe6969 0%, #e30713 100%)",
+                            WebkitBackgroundClip: "text",
+                            WebkitTextFillColor: "transparent",
+                        }}>START FOR FREE</Title>
+                        <Title level={1} style={{ color: '#fff', marginBottom: 10, fontSize: '48px' }}>Create new account<span style={{
+                            background: "linear-gradient(244deg, #fe6969 0%, #e30713 100%)",
+                            WebkitBackgroundClip: "text",
+                            WebkitTextFillColor: "transparent",
+                        }}  >.</span></Title>
+                        <Text style={{ color: 'rgba(255,255,255,0.6)' }}>Already A Member? </Text>
+                        <Link to={ROUTES.LOGIN} style={{ color: '#f0d25c' }}>Log In</Link>
                     </div>
 
                     <Form
@@ -70,20 +110,33 @@ function RegisterPage() {
                         layout="vertical"
                         size="large"
                         scrollToFirstError
+                        requiredMark={false}
+                        labelCol={{ style: { paddingBottom: 0, marginBottom: 0 } }}
+
                     >
-                        <Form.Item
-                            name="fullName"
-                            label="Họ và tên"
-                            rules={[
-                                { required: true, message: 'Vui lòng nhập họ tên!' },
-                                { min: 2, message: 'Họ tên phải có ít nhất 2 ký tự!' },
-                            ]}
-                        >
-                            <Input
-                                prefix={<UserOutlined />}
-                                placeholder="Nguyễn Văn A"
-                            />
-                        </Form.Item>
+                        <div className="form-row">
+                            <Form.Item
+                                name="firstName"
+                                label="First name"
+                                rules={[
+                                    { required: true, message: 'Vui lòng nhập tên!' },
+                                ]}
+                                style={{ flex: 1, marginRight: 10 }}
+                            >
+                                <Input placeholder="Michal" />
+                            </Form.Item>
+
+                            <Form.Item
+                                name="lastName"
+                                label="Last name"
+                                rules={[
+                                    { required: true, message: 'Vui lòng nhập họ!' },
+                                ]}
+                                style={{ flex: 1 }}
+                            >
+                                <Input placeholder="Masiak" />
+                            </Form.Item>
+                        </div>
 
                         <Form.Item
                             name="email"
@@ -93,76 +146,72 @@ function RegisterPage() {
                                 { type: 'email', message: 'Email không hợp lệ!' },
                             ]}
                         >
-                            <Input
-                                prefix={<MailOutlined />}
-                                placeholder="email@example.com"
-                            />
+                            <Input placeholder="email@example.com" />
                         </Form.Item>
 
-                        <Form.Item
-                            name="phone"
-                            label="Số điện thoại"
-                            rules={[
-                                { required: true, message: 'Vui lòng nhập số điện thoại!' },
-                                { pattern: /^[0-9]{10}$/, message: 'Số điện thoại không hợp lệ!' },
-                            ]}
-                        >
-                            <Input
-                                prefix={<PhoneOutlined />}
-                                placeholder="0987654321"
-                            />
-                        </Form.Item>
+                        <div className="form-row">
+                            <Form.Item
+                                name="phone"
+                                label="Số điện thoại"
+                                rules={[
+                                    { required: true, message: 'Vui lòng nhập số điện thoại!' },
+                                    { pattern: /^[0-9]{10}$/, message: 'Số điện thoại không hợp lệ!' },
+                                ]}
+                                style={{ flex: 1, marginRight: 10 }}
+                            >
+                                <Input placeholder="0987654321" />
+                            </Form.Item>
 
-                        <Form.Item
-                            name="password"
-                            label="Mật khẩu"
-                            rules={[
-                                { required: true, message: 'Vui lòng nhập mật khẩu!' },
-                                { min: 6, message: 'Mật khẩu phải có ít nhất 6 ký tự!' },
-                            ]}
-                            hasFeedback
-                        >
-                            <Input.Password
-                                prefix={<LockOutlined />}
-                                placeholder="Mật khẩu"
-                            />
-                        </Form.Item>
+                            <Form.Item
+                                name="dateOfBirth"
+                                label="Ngày sinh"
+                                rules={[{ required: true, message: 'Vui lòng chọn ngày sinh!' }]}
+                                style={{ flex: 1 }}
+                            >
+                                <DatePicker
+                                    style={{ width: '100%' }}
+                                    placeholder="Chọn ngày sinh"
+                                    format="DD/MM/YYYY"
+                                    disabledDate={(current) => current && current > dayjs().endOf('day')}
+                                />
+                            </Form.Item>
+                        </div>
 
-                        <Form.Item
-                            name="confirmPassword"
-                            label="Xác nhận mật khẩu"
-                            dependencies={['password']}
-                            hasFeedback
-                            rules={[
-                                { required: true, message: 'Vui lòng xác nhận mật khẩu!' },
-                                ({ getFieldValue }) => ({
-                                    validator(_, value) {
-                                        if (!value || getFieldValue('password') === value) {
-                                            return Promise.resolve();
-                                        }
-                                        return Promise.reject(new Error('Mật khẩu không khớp!'));
-                                    },
-                                }),
-                            ]}
-                        >
-                            <Input.Password
-                                prefix={<LockOutlined />}
-                                placeholder="Xác nhận mật khẩu"
-                            />
-                        </Form.Item>
+                        <div className="form-row">
+                            <Form.Item
+                                name="password"
+                                label="Mật khẩu"
+                                rules={[
+                                    { required: true, message: 'Vui lòng nhập mật khẩu!' },
+                                    { min: 6, message: 'Mật khẩu phải có ít nhất 6 ký tự!' },
+                                ]}
+                                hasFeedback
+                                style={{ flex: 1, marginRight: 10 }}
+                            >
+                                <Input.Password placeholder="Mật khẩu" />
+                            </Form.Item>
 
-                        <Form.Item
-                            name="dateOfBirth"
-                            label="Ngày sinh"
-                            rules={[{ required: true, message: 'Vui lòng chọn ngày sinh!' }]}
-                        >
-                            <DatePicker
-                                style={{ width: '100%' }}
-                                placeholder="Chọn ngày sinh"
-                                format="DD/MM/YYYY"
-                                disabledDate={(current) => current && current > dayjs().endOf('day')}
-                            />
-                        </Form.Item>
+                            <Form.Item
+                                name="confirmPassword"
+                                label="Xác nhận mật khẩu"
+                                dependencies={['password']}
+                                hasFeedback
+                                rules={[
+                                    { required: true, message: 'Vui lòng xác nhận mật khẩu!' },
+                                    ({ getFieldValue }) => ({
+                                        validator(_, value) {
+                                            if (!value || getFieldValue('password') === value) {
+                                                return Promise.resolve();
+                                            }
+                                            return Promise.reject(new Error('Mật khẩu không khớp!'));
+                                        },
+                                    }),
+                                ]}
+                                style={{ flex: 1 }}
+                            >
+                                <Input.Password placeholder="Xác nhận mật khẩu" />
+                            </Form.Item>
+                        </div>
 
                         <Form.Item
                             name="gender"
@@ -176,23 +225,22 @@ function RegisterPage() {
                             </Radio.Group>
                         </Form.Item>
 
-                        <Form.Item>
+                        <div className="form-actions">
+                            <Button className="btn-secondary" size="large">
+                                Change method
+                            </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"
                                 loading={loading}
-                                block
+                                size="large"
+                                className="btn-primary"
                             >
-                                Đăng ký
+                                Create account
                             </Button>
-                        </Form.Item>
-
-                        <div className="login-link">
-                            <Text>Đã có tài khoản? </Text>
-                            <Link to={ROUTES.LOGIN}>Đăng nhập ngay</Link>
                         </div>
                     </Form>
-                </Card>
+                </div>
             </div>
         </div>
     )

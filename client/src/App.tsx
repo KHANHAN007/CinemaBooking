@@ -1,13 +1,21 @@
 import { QueryClient, QueryClientProvider } from 'react-query'
 import viVN from 'antd/locale/vi_VN';
 import { ConfigProvider, Spin, theme } from 'antd';
-import { THEME_CONFIG } from '@config';
+import { THEME_CONFIG, STORAGE_KEYS } from '@config';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import UserLayout from './components/Layout/UserLayout';
-import { RegisterPage } from './routes';
+import { PaymentPage, PaymentSuccessPage, RegisterPage, VNPayCallbackPage } from './routes';
+import MoviesPage from './pages/MoviesPage';
+import MovieDetailPage from './pages/MovieDetailPage';
+import NewsPage from './pages/NewsPage';
+import PromotionsPage from './pages/PromotionsPage';
+import TicketPricePage from './pages/TicketPricePage';
+import FestivalsPage from './pages/FestivalsPage';
+import ScrollToTop from './components/Layout/ScrollToTop';
+import { PrivateRoute } from './components/Auth/ProtectedRoute';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -29,6 +37,25 @@ const PageLoader = () => (
     </div>
 );
 function App() {
+    // Fix: Sync token from persisted store to localStorage
+    useEffect(() => {
+        const authToken = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+        if (!authToken) {
+            const userInfo = localStorage.getItem(STORAGE_KEYS.USER_INFO);
+            if (userInfo) {
+                try {
+                    const parsed = JSON.parse(userInfo);
+                    if (parsed.state && parsed.state.token) {
+                        localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, parsed.state.token);
+                        console.log('Token synced from persisted store');
+                    }
+                } catch (e) {
+                    console.error('Failed to sync token:', e);
+                }
+            }
+        }
+    }, []);
+
     return (
         <div>
             <QueryClientProvider client={queryClient}>
@@ -47,12 +74,41 @@ function App() {
                         },
                     }}>
                     <BrowserRouter>
+                        <ScrollToTop />
                         <Suspense fallback={<PageLoader />}>
                             <Routes>
+                                {/* Auth routes - no header/footer */}
+                                <Route path="/login" element={<LoginPage />} />
+                                <Route path="/register" element={<RegisterPage />} />
+
+                                {/* Main routes - with header/footer */}
                                 <Route path="/" element={<UserLayout />}>
                                     <Route index element={<HomePage />} />
-                                    <Route path="/login" element={<LoginPage />} />
-                                    <Route path="register" element={<RegisterPage />} />
+                                    <Route path="movies" element={<MoviesPage />} />
+                                    <Route path="movies/:id" element={<MovieDetailPage />} />
+                                    <Route path="news" element={<NewsPage />} />
+                                    <Route path="promotions" element={<PromotionsPage />} />
+                                    <Route path="ticket-price" element={<TicketPricePage />} />
+                                    <Route path="festivals" element={<FestivalsPage />} />
+
+                                    {/* Payment routes - with navbar */}
+                                    <Route
+                                        path="payment"
+                                        element={
+                                            <PrivateRoute>
+                                                <PaymentPage />
+                                            </PrivateRoute>
+                                        }
+                                    />
+                                    <Route
+                                        path="payment/success"
+                                        element={
+                                            <PrivateRoute>
+                                                <PaymentSuccessPage />
+                                            </PrivateRoute>
+                                        }
+                                    />
+                                    <Route path="payment/vnpay-callback" element={<VNPayCallbackPage />} />
                                 </Route>
                             </Routes>
                         </Suspense>

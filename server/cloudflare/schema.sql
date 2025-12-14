@@ -33,46 +33,31 @@ CREATE TABLE IF NOT EXISTS movies (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS theaters (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    address TEXT,
-    city TEXT,
-    phone TEXT,
-    email TEXT,
-    image_url TEXT, 
-    facilities TEXT, 
-    status TEXT CHECK(status IN ('active', 'inactive')),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
 CREATE TABLE IF NOT EXISTS screens (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    theater_id INTEGER NOT NULL,
     name TEXT NOT NULL,
     screen_type TEXT,
     total_seats INTEGER,
-    rows INTEGER,
-    columns INTEGER,
+    seat_layout TEXT,
     status TEXT CHECK(status IN ('active', 'maintenance', 'inactive')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (theater_id) REFERENCES theaters(id) ON DELETE CASCADE
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS showtimes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     movie_id INTEGER NOT NULL,
-    theater_id INTEGER NOT NULL,
     screen_id INTEGER NOT NULL,
     show_date DATE NOT NULL,
     show_time TIME NOT NULL,
     price REAL,
+    pricing TEXT DEFAULT '{"standard": 1.0, "vip": 1.2, "couple": 1.3}',
+    format TEXT DEFAULT '2D',
     available_seats INTEGER,
     status TEXT CHECK(status IN ('active', 'cancelled', 'completed')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (movie_id) REFERENCES movies(id) ON DELETE CASCADE,
-    FOREIGN KEY (theater_id) REFERENCES theaters(id) ON DELETE CASCADE,
     FOREIGN KEY (screen_id) REFERENCES screens(id) ON DELETE CASCADE
 );
 
@@ -103,6 +88,8 @@ CREATE TABLE IF NOT EXISTS bookings (
     booking_status TEXT CHECK(booking_status IN ('pending', 'confirmed', 'cancelled')),
     payment_status TEXT CHECK(payment_status IN ('pending', 'paid', 'refunded')),
     booking_code TEXT UNIQUE,
+    qr_code TEXT,
+    is_used INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -192,7 +179,7 @@ CREATE INDEX idx_movies_status ON movies(status);
 CREATE INDEX idx_movies_release_date ON movies(release_date);
 CREATE INDEX idx_showtimes_date ON showtimes(show_date);
 CREATE INDEX idx_showtimes_movie ON showtimes(movie_id);
-CREATE INDEX idx_showtimes_theater ON showtimes(theater_id);
+CREATE INDEX idx_showtimes_screen ON showtimes(screen_id);
 CREATE INDEX idx_bookings_user ON bookings(user_id);
 CREATE INDEX idx_bookings_showtime ON bookings(showtime_id);
 CREATE INDEX idx_users_email ON users(email);

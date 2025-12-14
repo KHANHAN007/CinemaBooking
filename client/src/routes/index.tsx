@@ -3,6 +3,9 @@ import { lazy } from 'react';
 export const HomePage = lazy(() => import('@pages/HomePage'));
 export const LoginPage = lazy(() => import('@pages/LoginPage'));
 export const RegisterPage = lazy(() => import('@pages/RegisterPage'));
+export const PaymentPage = lazy(() => import('@pages/PaymentPage'));
+export const PaymentSuccessPage = lazy(() => import('@pages/PaymentSuccessPage'));
+export const VNPayCallbackPage = lazy(() => import('@pages/VNPayCallbackPage'));
 
 export const ROUTE_PATHS = {
     HOME: '/',
@@ -45,6 +48,20 @@ export const routeConfig = [
     {
         path: ROUTE_PATHS.REGISTER,
         component: RegisterPage,
+    },
+    {
+        path: ROUTE_PATHS.PAYMENT,
+        component: PaymentPage,
+        protected: true,
+    },
+    {
+        path: ROUTE_PATHS.PAYMENT_SUCCESS,
+        component: PaymentSuccessPage,
+        protected: true,
+    },
+    {
+        path: ROUTE_PATHS.VNPAY_CALLBACK,
+        component: VNPayCallbackPage,
     },
 ];
 

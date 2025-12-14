@@ -1,6 +1,7 @@
 import axiosInstance from './axios';
 import type { AxiosResponse } from 'axios';
-import { Banner, FilterParams, Genre, Movie, News, Promotion, User } from 'src/types';
+import { Banner, FilterParams, Genre, Movie, News, Payment, Promotion, Screen, Seat, SeatsResponse, Showtime, Theater, User } from 'src/types';
+import { bookingsApi } from './api/bookings.api';
 
 export const genresApi = {
     getAll: (): Promise<AxiosResponse<Genre[]>> =>
@@ -91,9 +92,84 @@ export const authApi = {
         axiosInstance.post('/auth/reset-password', data),
 };
 
+export const showtimesApi = {
+    getAll: (params?: FilterParams): Promise<AxiosResponse<Showtime[]>> =>
+        axiosInstance.get('/showtimes', { params }),
+    getById: (id: number): Promise<AxiosResponse<Showtime>> =>
+        axiosInstance.get(`/showtimes/${id}`),
+    getByMovie: (movieId: number, params?: FilterParams): Promise<AxiosResponse<Showtime[]>> =>
+        axiosInstance.get(`/showtimes/movie/${movieId}`, { params }),
+    getByTheater: (theaterId: number, params?: FilterParams): Promise<AxiosResponse<Showtime[]>> =>
+        axiosInstance.get('/showtimes', { params: { theaterId, ...params } }),
+    getByMovieAndTheater: (movieId: number, theaterId: number, params?: FilterParams): Promise<AxiosResponse<Showtime[]>> =>
+        axiosInstance.get('/showtimes', { params: { movieId, theaterId, ...params } }),
+    getPricing: (showtimeId: number): Promise<AxiosResponse<{ showtimeId: number; basePrice: number; screenType: string; screenMultiplier: number; timeSlot: string; timeMultiplier: number; seatMultipliers: { standard: number; vip: number; couple: number }; prices: { standard: number; vip: number; couple: number } }>> =>
+        axiosInstance.get(`/showtimes/${showtimeId}/pricing`),
+    create: (data: Partial<Showtime>): Promise<AxiosResponse<Showtime>> =>
+        axiosInstance.post('/showtimes', data),
+    update: (id: number, data: Partial<Showtime>): Promise<AxiosResponse<Showtime>> =>
+        axiosInstance.patch(`/showtimes/${id}`, data),
+    delete: (id: number): Promise<AxiosResponse<void>> =>
+        axiosInstance.delete(`/showtimes/${id}`),
+};
+
+export const screensApi = {
+    getAll: (params?: FilterParams): Promise<AxiosResponse<Screen[]>> =>
+        axiosInstance.get('/screens', { params }),
+    getById: (id: number): Promise<AxiosResponse<Screen>> =>
+        axiosInstance.get(`/screens/${id}`),
+    getByTheater: (theaterId: number): Promise<AxiosResponse<Screen[]>> =>
+        axiosInstance.get('/screens', { params: { theaterId } }),
+    create: (data: Partial<Screen>): Promise<AxiosResponse<Screen>> =>
+        axiosInstance.post('/screens', data),
+    update: (id: number, data: Partial<Screen>): Promise<AxiosResponse<Screen>> =>
+        axiosInstance.patch(`/screens/${id}`, data),
+    delete: (id: number): Promise<AxiosResponse<void>> =>
+        axiosInstance.delete(`/screens/${id}`),
+};
+
+export const theatersApi = {
+    getAll: (params?: FilterParams): Promise<AxiosResponse<Theater[]>> =>
+        axiosInstance.get('/theaters', { params }),
+    getById: (id: number): Promise<AxiosResponse<Theater>> =>
+        axiosInstance.get(`/theaters/${id}`),
+    getByCity: (city: string): Promise<AxiosResponse<Theater[]>> =>
+        axiosInstance.get('/theaters', { params: { city } }),
+    create: (data: Partial<Theater>): Promise<AxiosResponse<Theater>> =>
+        axiosInstance.post('/theaters', data),
+    update: (id: number, data: Partial<Theater>): Promise<AxiosResponse<Theater>> =>
+        axiosInstance.patch(`/theaters/${id}`, data),
+    delete: (id: number): Promise<AxiosResponse<void>> =>
+        axiosInstance.delete(`/theaters/${id}`),
+};
+
+export const paymentsApi = {
+    create: (data: Partial<Payment>): Promise<AxiosResponse<Payment>> =>
+        axiosInstance.post('/payments', data),
+    getById: (id: number): Promise<AxiosResponse<Payment>> =>
+        axiosInstance.get(`/payments/${id}`),
+    getByBooking: (bookingId: number): Promise<AxiosResponse<Payment[]>> =>
+        axiosInstance.get('/payments', { params: { bookingId } }),
+};
+
+export const seatsApi = {
+    getByShowtime: (showtimeId: number): Promise<AxiosResponse<SeatsResponse>> =>
+        axiosInstance.get(`/seats/showtime/${showtimeId}`),
+    getAvailable: (showtimeId: number): Promise<AxiosResponse<Seat[]>> =>
+        axiosInstance.get('/seats', { params: { showtimeId, status: 'available' } }),
+};
 export default {
     movies: moviesApi,
     promotions: promotionsApi,
     news: newsApi,
     banners: bannersApi,
+    theaters: theatersApi,
+    screens: screensApi,
+    showtimes: showtimesApi,
+    bookings: bookingsApi,
+    seats: seatsApi,
+    auth: authApi,
+    payments: paymentsApi,
+
+
 }

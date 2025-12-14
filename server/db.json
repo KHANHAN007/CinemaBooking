@@ -73,6 +73,8 @@
       "banner": "https://images.unsplash.com/photo-1594908900066-3f47337549d8?w=1200&h=400&fit=crop",
       "trailer": "https://www.youtube.com/watch?v=example1",
       "status": "now-showing",
+      "screeningFormat": "2D",
+      "ageRating": "T13",
       "views": 15420,
       "createdAt": "2024-09-18T00:00:00Z",
       "updatedAt": "2024-12-09T00:00:00Z"
@@ -93,6 +95,8 @@
       "banner": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1200&h=400&fit=crop",
       "trailer": "https://www.youtube.com/watch?v=example2",
       "status": "now-showing",
+      "screeningFormat": "3D",
+      "ageRating": "T13",
       "views": 28350,
       "createdAt": "2024-09-25T00:00:00Z",
       "updatedAt": "2024-12-09T00:00:00Z"
@@ -113,6 +117,8 @@
       "banner": "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=1200&h=400&fit=crop",
       "trailer": "https://www.youtube.com/watch?v=example3",
       "status": "now-showing",
+      "screeningFormat": "2D",
+      "ageRating": "T18",
       "views": 12890,
       "createdAt": "2024-11-06T00:00:00Z",
       "updatedAt": "2024-12-09T00:00:00Z"
@@ -133,6 +139,8 @@
       "banner": "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=1200&h=400&fit=crop",
       "trailer": "https://www.youtube.com/watch?v=example4",
       "status": "now-showing",
+      "screeningFormat": "IMAX2D",
+      "ageRating": "P",
       "views": 45230,
       "createdAt": "2024-10-22T00:00:00Z",
       "updatedAt": "2024-12-09T00:00:00Z"
@@ -153,6 +161,8 @@
       "banner": "https://images.unsplash.com/photo-1570208580854-87a3eb948d93?w=1200&h=400&fit=crop",
       "trailer": "https://www.youtube.com/watch?v=example5",
       "status": "now-showing",
+      "screeningFormat": "IMAX2D",
+      "ageRating": "P",
       "views": 38910,
       "createdAt": "2024-10-27T00:00:00Z",
       "updatedAt": "2024-12-09T00:00:00Z"
@@ -173,6 +183,8 @@
       "banner": "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1200&h=400&fit=crop",
       "trailer": "https://www.youtube.com/watch?v=example6",
       "status": "now-showing",
+      "screeningFormat": "IMAX2D",
+      "ageRating": "T18",
       "views": 52340,
       "createdAt": "2024-10-15T00:00:00Z",
       "updatedAt": "2024-12-09T00:00:00Z"
@@ -193,6 +205,8 @@
       "banner": "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1200&h=400&fit=crop",
       "trailer": "https://www.youtube.com/watch?v=example7",
       "status": "coming-soon",
+      "screeningFormat": "2D",
+      "ageRating": "T16",
       "views": 23450,
       "createdAt": "2024-01-10T00:00:00Z",
       "updatedAt": "2024-12-09T00:00:00Z"
@@ -213,6 +227,8 @@
       "banner": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&h=400&fit=crop",
       "trailer": "https://www.youtube.com/watch?v=example8",
       "status": "coming-soon",
+      "screeningFormat": "2D",
+      "ageRating": "T13",
       "views": 8920,
       "createdAt": "2024-11-20T00:00:00Z",
       "updatedAt": "2024-12-09T00:00:00Z"
@@ -823,7 +839,8 @@
       "id": 1,
       "email": "admin@cinema.com",
       "password": "admin123",
-      "fullName": "Admin User",
+      "firstName": "Admin",
+      "lastName": "User",
       "phone": "0901234567",
       "dateOfBirth": "1990-01-01",
       "gender": "male",
@@ -839,7 +856,8 @@
       "id": 2,
       "email": "user@cinema.com",
       "password": "user123",
-      "fullName": "Nguyễn Văn A",
+      "firstName": "Nguyễn Văn",
+      "lastName": "A",
       "phone": "0987654321",
       "dateOfBirth": "1995-05-15",
       "gender": "male",

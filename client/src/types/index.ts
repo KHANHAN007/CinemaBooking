@@ -15,6 +15,8 @@ export interface Movie {
     logo?: string;
     trailer: string;
     status: 'now-showing' | 'coming-soon' | 'special-screening';
+    screeningFormat: '2D' | '3D' | 'IMAX2D' | '4DX' | 'ScreenX';
+    ageRating: 'P' | 'K' | 'T13' | 'T16' | 'T18' | 'C';
     views: number;
     createdAt: string;
     updatedAt: string;
@@ -78,7 +80,8 @@ export interface User {
     id: number;
     email: string;
     password?: string;
-    fullName: string;
+    firstName: string;
+    lastName: string;
     phone: string;
     dateOfBirth: string;
     gender: 'male' | 'female' | 'other';
@@ -150,8 +153,214 @@ export interface RegisterFormValues {
     email: string;
     password: string;
     confirmPassword: string;
-    fullName: string;
+    firstName: string;
+    lastName: string;
     phone: string;
     dateOfBirth: any;
     gender: 'male' | 'female' | 'other';
+}
+
+export interface Theater {
+    id: number;
+    name: string;
+    address: string;
+    city: string;
+    phone: string;
+    facilities: string[];
+    coordinates: {
+        lat: number;
+        lng: number;
+    };
+    status: 'active' | 'inactive';
+    createdAt: string;
+}
+
+export interface SeatLayout {
+    rows: string[];
+    seatsPerRow: number;
+    vipRows: string[];
+    coupleRows: string[];
+}
+
+export interface Screen {
+    id: number;
+    theaterId?: number;
+    name: string;
+    type: 'IMAX' | '4DX' | '2D' | '3D';
+    screenType: 'IMAX' | '4DX' | '2D' | '3D' | 'Standard';
+    rows: number;
+    seatsPerRow: number;
+    totalSeats: number;
+    seatLayout?: SeatLayout | string;
+    status: 'active' | 'inactive';
+}
+
+export interface Showtime {
+    id: number;
+    movieId: number;
+    theaterId?: number;
+    screenId: number;
+    screenName?: string;
+    screenType?: string;
+    date: string;
+    time: string;
+    showDate?: string; // API alias
+    showTime?: string; // API alias
+    format: string;
+    language: string;
+    availableSeats: number;
+    totalSeats: number;
+    bookedSeats?: string[];
+    status: 'active' | 'inactive' | 'sold-out';
+    createdAt: string;
+}
+
+export interface Seat {
+    id: string;
+    row: string;
+    number: number;
+    type: 'standard' | 'vip' | 'couple';
+    price: number;
+    status: 'available' | 'selected' | 'booked' | 'reserved';
+}
+
+export interface Booking {
+    id: number;
+    userId?: number;
+    showtimeId: number;
+    seatIds: string[];
+    totalPrice: number;
+    paymentMethod: string;
+    bookingStatus: 'pending' | 'confirmed' | 'cancelled' | 'expired';
+    paymentStatus: 'pending' | 'completed' | 'failed' | 'refunded';
+    bookingDate: string;
+    bookingCode: string;
+    expiryTime: string;
+    isUsed: boolean;
+    createdAt: string;
+    updatedAt: string;
+    movieTitle?: string;
+    theaterName?: string;
+    screenName?: string;
+    showDate?: string;
+    showTime?: string;
+    seats?: string[];
+    qrCode?: string;
+}
+
+export interface SeatLock {
+    seatId: string;
+    userSession: string;
+    expiresAt: string;
+}
+
+export interface SeatStatusResponse {
+    showtimeId: number;
+    lockedSeats: SeatLock[];
+    bookedSeats: string[];
+    timestamp: string;
+}
+
+export interface LockSeatsRequest {
+    showtimeId: number;
+    seatIds: string[];
+    userSession: string;
+}
+
+export interface LockSeatsResponse {
+    success: boolean;
+    lockedSeats?: string[];
+    expiresAt?: string;
+    expiresIn?: number;
+    error?: string;
+}
+
+export interface VNPayPaymentRequest {
+    bookingId: number;
+    amount: number;
+    orderInfo?: string;
+    ipAddr?: string;
+}
+
+export interface VNPayPaymentResponse {
+    success: boolean;
+    paymentUrl: string;
+    transactionRef: string;
+}
+
+export interface VNPayCallbackResponse {
+    success: boolean;
+    isValidSignature: boolean;
+    orderId: string;
+    amount: number;
+    responseCode: string;
+    transactionNo?: string;
+    message: string;
+}
+
+export interface SeatsResponse {
+    showtimeId: number;
+    screenId: number;
+    screenName: string;
+    totalSeats: number;
+    availableSeats: number;
+    seats: Seat[];
+}
+
+export interface TicketData {
+    bookingId: number;
+    bookingCode: string;
+    bookingStatus: string;
+    paymentStatus: string;
+    qrCode: string;
+
+    // Movie info
+    movieTitle: string;
+    moviePoster: string;
+    movieDuration: number;
+    movieRating: string;
+
+    // Showtime info
+    showDate: string;
+    showTime: string;
+    price: number;
+
+    // Theater info
+    theaterName: string;
+    theaterAddress: string;
+    screenName: string;
+    screenType: string;
+
+    // Seats & pricing
+    seats: string[];
+    totalPrice: number;
+
+    // User info
+    userName: string;
+    userEmail: string;
+
+    // Timestamps
+    bookingDate: string;
+}
+
+export interface QRCodeResponse {
+    success: boolean;
+    qrCodeUrl: string;
+    qrData: any;
+    bookingCode: string;
+}
+
+export interface VerifyTicketResponse {
+    valid: boolean;
+    bookingCode?: string;
+    movieTitle?: string;
+    theater?: string;
+    screen?: string;
+    showDate?: string;
+    showTime?: string;
+    seats?: string[];
+    isUsed?: boolean;
+    bookingStatus?: string;
+    paymentStatus?: string;
+    error?: string;
 }

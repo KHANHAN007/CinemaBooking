@@ -6,6 +6,9 @@ export {
     promotionsApi,
     authApi,
     bannersApi,
+    theatersApi,
+    screensApi,
+    showtimesApi,
 } from '@services/api';
 
 export type { Movie } from '@/types';

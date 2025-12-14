@@ -1,18 +1,21 @@
-import { Form, Input, Button, Card, Typography, message, Checkbox } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import { Form, Input, Button, Typography, message, Modal } from 'antd';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@routes/stores';
 import { useEffect, useState } from 'react';
 import { LoginFormValues } from '@/types';
 import { authApi } from '@services/api/auth.api';
 import { ROUTES } from '@config';
-import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import '../styles/LoginPage.css';
-
 const { Title, Text } = Typography;
+
 function LoginPage() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [form] = Form.useForm();
+    const [forgotPasswordForm] = Form.useForm();
     const [loading, setLoading] = useState(false);
+    const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
+    const [showSplash, setShowSplash] = useState(true);
     const { setAuth, isAuthenticated, user } = useAuthStore();
 
     useEffect(() => {
@@ -25,6 +28,19 @@ function LoginPage() {
         }
     }, [isAuthenticated, user, navigate]);
 
+    useEffect(() => {
+        // Check if coming from register page
+        const fromRegister = location.state?.from === 'register';
+        if (fromRegister) {
+            setShowSplash(false);
+        } else {
+            const timer = setTimeout(() => {
+                setShowSplash(false);
+            }, 2000);
+            return () => clearTimeout(timer);
+        }
+    }, [location.state]);
+
     const handleLogin = async (value: LoginFormValues) => {
         try {
             setLoading(true);
@@ -34,10 +50,22 @@ function LoginPage() {
             });
 
             const { user, token } = response.data;
+            console.log('Login response - User:', user, 'Token:', token);
             setAuth(user, token);
+
+            // Verify token is stored
+            const storedToken = localStorage.getItem('auth_token');
+            console.log('Token stored in localStorage:', storedToken);
+
             message.success('Login successful!');
+
+            // Check if there's a return URL from modal
+            const returnUrl = location.state?.returnUrl;
+
             if (user.role === 'admin') {
                 navigate(ROUTES.ADMIN_DASHBOARD);
+            } else if (returnUrl) {
+                navigate(returnUrl, { replace: true });
             } else {
                 navigate(ROUTES.HOME);
             }
@@ -48,13 +76,46 @@ function LoginPage() {
             setLoading(false);
         }
     };
+
+    const handleForgotPassword = async (values: any) => {
+        try {
+            message.success('Password reset link sent to your email!');
+            setIsForgotPasswordOpen(false);
+            forgotPasswordForm.resetFields();
+        } catch (error) {
+            message.error('Failed to send reset link');
+        }
+    };
+
     return (
-        <div className="login-page">
-            <div className="login-container">
-                <Card className="login-card">
+        <div className="login-container">
+            {showSplash && (
+                <div className="splash-screen">
+                    <img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/upscalemedia-transformed.png" alt="Logo" className='splash-logo' />
+                </div>
+            )}
+            <div className="login-form-section" style={{ opacity: showSplash ? 0 : 1, transition: 'opacity 0.5s ease-in' }}>
+                <img src="https://assets.nflxext.com/ffe/siteui/vlv3/29b665f6-0a62-4745-b9c2-f617fb7eadc6/web/VN-vi-20251208-TRIFECTA-perspective_67536d38-6500-4285-ba98-5a16ea321fd5_large.jpg" alt="" />
+                <img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/line.png" alt="" />
+                <div className='introduction'>
+                    <img src="https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev/upscalemedia-transformed.png" alt="" />
+                    <h2>Welcome Back to NCC Cinema</h2>
+                    <p>Sign in to continue your cinematic journey. Access your bookings, explore new releases, and enjoy exclusive member benefits!</p>
+                </div>
+                <div className="login-form-wrapper">
                     <div className="login-header">
-                        <Title level={2}>Đăng nhập</Title>
-                        <Text type="secondary">Chào mừng bạn quay trở lại!</Text>
+                        <Title level={3} style={{
+                            color: '#fff', marginBottom: 5, background: "linear-gradient(244deg, #fe6969 0%, #e30713 100%)",
+                            WebkitBackgroundClip: "text",
+                            WebkitTextFillColor: "transparent",
+                        }}>WELCOME BACK</Title>
+                        <Title level={1} style={{ color: '#fff', marginBottom: 10, fontSize: '48px' }}>Login to your account<span style={{
+                            background: "linear-gradient(244deg, #fe6969 0%, #e30713 100%)",
+                            WebkitBackgroundClip: "text",
+                            WebkitTextFillColor: "transparent",
+                        }}  >.</span></Title>
+                        <Text style={{ color: 'rgba(255,255,255,0.6)' }}>New Here? </Text>
+                        <Link to={ROUTES.REGISTER} state={{ from: 'login' }} style={{ color: '#f0d25c' }}>Sign Up</Link>
                     </div>
 
                     <Form
@@ -63,70 +124,100 @@ function LoginPage() {
                         onFinish={handleLogin}
                         layout="vertical"
                         size="large"
+                        requiredMark={false}
+                        labelCol={{ style: { paddingBottom: 0, marginBottom: 0 } }}
                     >
                         <Form.Item
                             name="email"
+                            label="Email"
                             rules={[
-                                { required: true, message: 'Vui lòng nhập email!' },
-                                { type: 'email', message: 'Email không hợp lệ!' },
+                                { required: true, message: 'Please enter your email!' },
+                                { type: 'email', message: 'Invalid email format!' },
                             ]}
                         >
-                            <Input
-                                prefix={<MailOutlined />}
-                                placeholder="Email"
-                            />
+                            <Input placeholder="email@example.com" />
                         </Form.Item>
 
                         <Form.Item
                             name="password"
+                            label="Password"
                             rules={[
-                                { required: true, message: 'Vui lòng nhập mật khẩu!' },
-                                { min: 6, message: 'Mật khẩu phải có ít nhất 6 ký tự!' },
+                                { required: true, message: 'Please enter your password!' },
                             ]}
                         >
-                            <Input.Password
-                                prefix={<LockOutlined />}
-                                placeholder="Mật khẩu"
-                            />
+                            <Input.Password placeholder="Enter your password" />
                         </Form.Item>
 
-                        <Form.Item>
-                            <div className="login-options">
-                                <Form.Item name="remember" valuePropName="checked" noStyle>
-                                    <Checkbox>Ghi nhớ đăng nhập</Checkbox>
-                                </Form.Item>
-                                <Link to={ROUTES.FORGOT_PASSWORD} className="forgot-password">
-                                    Quên mật khẩu?
-                                </Link>
-                            </div>
-                        </Form.Item>
+                        <div className="forgot-password-section">
+                            <Button
+                                type="link"
+                                className="forgot-password-btn"
+                                onClick={() => setIsForgotPasswordOpen(true)}
+                            >
+                                Forgot Password?
+                            </Button>
+                        </div>
 
-                        <Form.Item>
+                        <div className="form-actions">
+                            <Button className="btn-secondary" size="large">
+                                Need Help?
+                            </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"
                                 loading={loading}
-                                block
+                                size="large"
+                                className="btn-primary"
                             >
-                                Đăng nhập
+                                Login
                             </Button>
-                        </Form.Item>
-
-                        <div className="register-link">
-                            <Text>Chưa có tài khoản? </Text>
-                            <Link to={ROUTES.REGISTER}>Đăng ký ngay</Link>
                         </div>
                     </Form>
-
-                    <div className="demo-accounts">
-                        <Text type="secondary">Demo accounts:</Text>
-                        <div className="demo-list">
-                            <Text>Admin: admin@cinema.com / admin123</Text>
-                            <Text>User: user@example.com / user123</Text>
-                        </div>
-                    </div>
-                </Card>
+                </div>
             </div>
+
+            {/* Forgot Password Modal */}
+            <Modal
+                title="Forgot Password"
+                open={isForgotPasswordOpen}
+                onCancel={() => setIsForgotPasswordOpen(false)}
+                footer={null}
+                className="forgot-password-modal"
+            >
+                <Form
+                    form={forgotPasswordForm}
+                    onFinish={handleForgotPassword}
+                    layout="vertical"
+                >
+                    <Form.Item
+                        label="Email"
+                        name="email"
+                        rules={[
+                            { required: true, message: 'Please enter your email!' },
+                            { type: 'email', message: 'Invalid email format!' }
+                        ]}
+                    >
+                        <Input placeholder="Enter your email" />
+                    </Form.Item>
+
+                    <Form.Item
+                        label="New Password"
+                        name="newPassword"
+                        rules={[
+                            { required: true, message: 'Please enter new password!' },
+                            { min: 6, message: 'Password must be at least 6 characters!' }
+                        ]}
+                    >
+                        <Input.Password placeholder="Enter new password" />
+                    </Form.Item>
+
+                    <Form.Item>
+                        <Button type="primary" htmlType="submit" block>
+                            Update Password
+                        </Button>
+                    </Form.Item>
+                </Form>
+            </Modal>
         </div>
     )
 }

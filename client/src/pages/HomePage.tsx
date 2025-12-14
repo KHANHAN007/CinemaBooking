@@ -1,8 +1,6 @@
 import { Button, Carousel, Col, message, Row, Spin, Typography } from 'antd'
 import { useEffect, useState, useRef } from 'react'
-import { moviesApi } from '@services/api/movies.api';
-import { newsApi, promotionsApi } from '@services/api/common.api';
-import { bannersApi } from '@services/api/banners.api';
+import { moviesApi, newsApi, promotionsApi, bannersApi } from '@routes/services';
 import { Banner, HeroBanner, Movie, News, Promotion } from '@/types'
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@config';
@@ -80,7 +78,7 @@ function HomePage() {
                 <Carousel
                     ref={mainCarouselRef}
                     autoplay
-                    autoplaySpeed={3000}
+                    autoplaySpeed={5000}
                     effect="fade"
                     className="hero-carousel"
                     beforeChange={(from, to) => setCurrentSlide(to)}
@@ -140,11 +138,11 @@ function HomePage() {
                                                             <i className="fa-solid fa-play"></i>
                                                         </Link>
                                                         <div className="touch-group">
-                                                            <div className="item"  style={{borderRight:'2px solid #ffffff10'}}>
-                                                                <i className="fa-solid fa-heart" style={{ border:'none'}} ></i>
+                                                            <div className="item" style={{ borderRight: '2px solid #ffffff10' }}>
+                                                                <i className="fa-solid fa-heart" style={{ border: 'none' }} ></i>
                                                             </div>
                                                             <div className="item">
-                                                                <i className="fa-solid fa-info" style={{ border:'none'}}></i>
+                                                                <i className="fa-solid fa-info" style={{ border: 'none' }}></i>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -157,6 +155,8 @@ function HomePage() {
                         }
                     })}
                 </Carousel>
+
+                {/* Thumbnail Navigation */}
                 <div className="hero-thumbnails">
                     <div className="thumbnails-container">
                         {heroBanners.map((banner, index) => {

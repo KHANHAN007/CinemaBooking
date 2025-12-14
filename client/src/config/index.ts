@@ -15,6 +15,7 @@ export const API_CONFIG = {
 export const STORAGE_KEYS = {
   AUTH_TOKEN: 'auth_token',
   USER_INFO: 'user_info',
+  BOOKING_DRAFT: 'booking_draft',
   CART: 'cart',
   LANGUAGE: 'language',
   THEME: 'theme',

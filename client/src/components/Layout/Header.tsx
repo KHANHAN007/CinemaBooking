@@ -24,6 +24,8 @@ const Header = () => {
   const { user, isAuthenticated, logout } = useAuthStore();
   const [scrolled, setScrolled] = useState(false);
   const isHomePage = location.pathname === '/';
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+  const shouldReduceOpacity = !isHomePage && !isAuthPage;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -114,7 +116,7 @@ const Header = () => {
 
 
   return (
-    <AntHeader className={`app-header ${isHomePage && !scrolled ? '' : 'scrolled'}`}>
+    <AntHeader className={`app-header ${isHomePage && !scrolled ? '' : 'scrolled'} ${shouldReduceOpacity ? 'reduced-opacity' : ''}`}>
       <div className="header-container">
         <div className='header-container-box1'>
           <div className="header-logo">
@@ -137,9 +139,9 @@ const Header = () => {
             <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
               <div className="user-avatar">
                 <Avatar icon={<UserOutlined />} src={user?.avatar}>
-                  {user?.fullName?.charAt(0)}
+                  {user?.firstName?.charAt(0)}
                 </Avatar>
-                <span className="user-name">{user?.fullName}</span>
+                <span className="user-name">{user?.firstName} {user?.lastName}</span>
               </div>
             </Dropdown>
           ) : (

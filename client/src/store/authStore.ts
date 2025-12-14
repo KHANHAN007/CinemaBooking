@@ -20,7 +20,11 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
 
-      setAuth: (user: User, token: string) => set({ user, token }),
+      setAuth: (user: User, token: string) => {
+        // Store token separately for axios interceptor
+        localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+        set({ user, token });
+      },
 
       updateUser: (userData: Partial<User>) => set((state) => ({
         user: state.user ? { ...state.user, ...userData } : null

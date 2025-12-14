@@ -1,4 +1,4 @@
-.movie-card {
+ant-card-meta.movie-card {
   width: 100%;
   height: auto;
   border-radius: 8px;
@@ -153,6 +153,8 @@
   -webkit-box-orient: vertical;
   line-height: 24px;
   min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 
 .movie-info {
@@ -160,6 +162,7 @@
   flex-direction: row;
   gap: 12px;
   font-size: 13px;
+  height: 45px;
 }
 
 .movie-info-text {
