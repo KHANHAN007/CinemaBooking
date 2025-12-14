@@ -34,22 +34,70 @@ const { Step } = Steps;
 
 const PaymentPage = () => {
   const navigate = useNavigate();
-  const { getBookingData, clearBooking } = useBookingStore();
+  const { getBookingData, clearBooking, selectedSeats, selectedShowtime } = useBookingStore();
   const bookingData = getBookingData();
 
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<string | null>(null);
+  const [recalculating, setRecalculating] = useState(false);
 
-  // Debug booking data
+  // Fix seats without price by recalculating from pricing API
   useEffect(() => {
-    console.log('=== BOOKING DATA DEBUG ===');
-    console.log('Movie:', bookingData.movie);
-    console.log('Showtime:', bookingData.showtime);
-    console.log('Seats:', bookingData.seats);
-    console.log('Total Price:', bookingData.totalPrice);
-    console.log('========================');
-  }, [bookingData]);
+    const fixSeatPrices = async () => {
+      // Check if any seat is missing price
+      const hasMissingPrice = bookingData.seats.some((s: any) => !s.price || s.price === 0);
+
+      if (hasMissingPrice && bookingData.showtime) {
+        setRecalculating(true);
+
+        try {
+          const { showtimesApi } = await import('@routes/services');
+          const pricingRes = await showtimesApi.getPricing(bookingData.showtime.id);
+          const pricing = pricingRes.data.prices;
+
+          // Update seats with correct prices
+          const updatedSeats = bookingData.seats.map((seat: any) => {
+            let price = pricing.standard;
+            if (seat.type === 'vip') price = pricing.vip;
+            else if (seat.type === 'couple') price = pricing.couple;
+
+            return { ...seat, price };
+          });
+
+          // Update store
+          const { useBookingStore } = await import('@routes/stores');
+          const store = useBookingStore.getState();
+          updatedSeats.forEach((seat: any) => {
+            store.removeSeat(seat.id);
+            store.addSeat(seat);
+          });
+
+          message.success('Đã cập nhật giá vé');
+          window.location.reload(); // Reload to reflect changes
+        } catch (error) {
+          console.error('Failed to recalculate prices:', error);
+          message.error('Không thể tải giá vé. Vui lòng chọn lại ghế.');
+          setTimeout(() => navigate(`/movies/${bookingData.movie?.id}`), 2000);
+        } finally {
+          setRecalculating(false);
+        }
+      }
+    };
+
+    fixSeatPrices();
+  }, []);
+
+
+
+  if (recalculating) {
+    return (
+      <div style={{ textAlign: 'center', padding: '100px 20px' }}>
+        <Title level={3}>Đang cập nhật giá vé...</Title>
+        <Text type="secondary">Vui lòng đợi trong giây lát</Text>
+      </div>
+    );
+  }
 
   useEffect(() => {
     if (!bookingData.showtime || !bookingData.seats || bookingData.seats.length === 0) {
@@ -66,11 +114,13 @@ const PaymentPage = () => {
     try {
       setLoading(true);
 
-      // Debug token
-      const token = localStorage.getItem('auth_token');
-      console.log('=== PAYMENT DEBUG ===');
-      console.log('Token from localStorage:', token);
-      console.log('Payment Method:', values.paymentMethod);
+      // Validate total price
+      if (!bookingData.totalPrice || bookingData.totalPrice <= 0) {
+        message.error('Giá vé không hợp lệ. Vui lòng chọn lại ghế.');
+        setLoading(false);
+        navigate(`/movies/${bookingData.movie?.id}`);
+        return;
+      }
 
       const isOnlinePayment = values.paymentMethod === PAYMENT_METHODS.VNPAY;
 
@@ -85,9 +135,7 @@ const PaymentPage = () => {
         bookingCode: `BK${Date.now()}`,
       };
 
-      console.log('Booking Payload:', bookingPayload);
       const bookingRes = await bookingsApi.create(bookingPayload);
-      console.log('Booking Response:', bookingRes.data);
       const booking = bookingRes.data;
 
       // Handle VNPay payment

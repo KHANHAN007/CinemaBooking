@@ -1,4 +1,5 @@
-
+import { VNPay, dateFormat as vnpayDateFormat, getDateInGMT7 } from './vnpay-adapter.js';
+import { sendEmail, getVerificationEmailTemplate, getPaymentConfirmationEmailTemplate } from './email-service.js';
 
 export default {
     async fetch(request, env, ctx) {
@@ -64,6 +65,7 @@ export default {
                 // Auth
                 'POST /api/auth/login': () => handleLogin(env, request),
                 'POST /api/auth/register': () => handleRegister(env, request),
+                'GET /api/auth/verify-email': () => verifyEmail(env, url),
 
                 // Users
                 'GET /api/users': () => getUsers(env, url),
@@ -658,17 +660,108 @@ async function handleLogin(env, request) {
 }
 
 async function handleRegister(env, request) {
-    const data = await request.json();
-    const result = await env.DB.prepare(`
-		INSERT INTO users (email, password, full_name, phone, role, status)
-		VALUES (?, ?, ?, ?, 'user', 'active')
-	`).bind(data.email, data.password, data.fullName, data.phone).run();
+    try {
+        const data = await request.json();
 
-    const newUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(result.meta.last_row_id).first();
-    const transformedUser = transformUser(newUser);
+        // Generate verification token
+        const verificationToken = crypto.randomUUID();
+        const verificationExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+        // Combine firstName and lastName into full_name
+        const fullName = `${data.firstName || ''} ${data.lastName || ''}`.trim() || data.fullName || '';
+
+        const result = await env.DB.prepare(`
+            INSERT INTO users (email, password, full_name, phone, date_of_birth, gender, membership_level, points, role, status, email_verified, verification_token, verification_expiry)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'user', 'active', 0, ?, ?)
+        `).bind(
+            data.email,
+            data.password,
+            fullName,
+            data.phone || null,
+            data.dateOfBirth || null,
+            data.gender || null,
+            data.membershipLevel || 'bronze',
+            data.points || 0,
+            verificationToken,
+            verificationExpiry
+        ).run();
+
+        const newUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(result.meta.last_row_id).first();
+        const transformedUser = transformUser(newUser);
+
+        // Send verification email
+        console.log('=== SENDING VERIFICATION EMAIL ===');
+        console.log('To:', data.email);
+        console.log('Full name:', fullName);
+        console.log('Verification link:', `${env.CLIENT_URL}/verify-email?token=${verificationToken}`);
+
+        try {
+            const verificationLink = `${env.CLIENT_URL}/verify-email?token=${verificationToken}`;
+            const emailTemplate = getVerificationEmailTemplate(fullName, verificationLink);
+
+            console.log('Email template generated, subject:', emailTemplate.subject);
+
+            const emailResult = await sendEmail(env, {
+                to: data.email,
+                subject: emailTemplate.subject,
+                html: emailTemplate.html,
+                text: emailTemplate.text,
+            });
+
+            console.log('Email result:', emailResult);
+
+            if (emailResult.success) {
+                console.log('✅ Verification email sent successfully to:', data.email, 'ID:', emailResult.id);
+            } else {
+                console.error('❌ Failed to send verification email:', emailResult.error);
+            }
+        } catch (emailError) {
+            console.error('❌ Error sending verification email:', emailError);
+        }
+
+        console.log('=== EMAIL SENDING COMPLETE ===');
+
+        return {
+            user: transformedUser,
+            token: 'mock-token-' + transformedUser.id,
+            message: 'Đăng ký thành công! Vui lòng kiểm tra email để xác nhận tài khoản.',
+        };
+    } catch (error) {
+        console.error('Registration error:', error);
+        // Check for duplicate email error
+        if (error.message && error.message.includes('UNIQUE constraint failed: users.email')) {
+            throw new Error('Email này đã được đăng ký. Vui lòng sử dụng email khác.');
+        }
+        throw new Error(`Đăng ký thất bại: ${error.message}`);
+    }
+}
+
+async function verifyEmail(env, url) {
+    const { searchParams } = url;
+    const token = searchParams.get('token');
+
+    if (!token) {
+        return { success: false, error: 'Token không hợp lệ' };
+    }
+
+    const user = await env.DB.prepare(`
+        SELECT * FROM users 
+        WHERE verification_token = ? AND verification_expiry > datetime('now')
+    `).bind(token).first();
+
+    if (!user) {
+        return { success: false, error: 'Token không hợp lệ hoặc đã hết hạn' };
+    }
+
+    await env.DB.prepare(`
+        UPDATE users 
+        SET email_verified = 1, verification_token = NULL, verification_expiry = NULL
+        WHERE id = ?
+    `).bind(user.id).run();
+
     return {
-        user: transformedUser,
-        token: 'mock-token-' + transformedUser.id,
+        success: true,
+        message: 'Xác nhận email thành công! Bạn có thể đăng nhập ngay bây giờ.'
     };
 }
 
@@ -2029,96 +2122,71 @@ async function markTicketAsUsed(env, request, path) {
     };
 }
 
-// VNPay Payment handlers
+// VNPay Payment handlers (sử dụng vnpay library adapter)
 async function createVNPayPayment(env, request) {
-    const data = await request.json();
-    const { bookingId, amount, orderInfo, ipAddr } = data;
+    try {
+        const data = await request.json();
+        const { bookingId, amount, orderInfo, ipAddr } = data;
 
-    if (!bookingId || !amount) {
-        return { error: 'Missing required fields: bookingId, amount' };
+        console.log('VNPay Create Payment Request:', { bookingId, amount, orderInfo, ipAddr });
+
+        if (!bookingId || !amount) {
+            return { error: 'Missing required fields: bookingId, amount' };
+        }
+
+        if (amount <= 0) {
+            return { error: 'Amount must be greater than 0' };
+        }
+
+        // Initialize VNPay với config (giống book-project)
+        const vnpay = new VNPay({
+            tmnCode: env.VNPAY_TMN_CODE,
+            secureSecret: env.VNPAY_HASH_SECRET,
+            vnpayHost: 'https://sandbox.vnpayment.vn',
+            testMode: true,
+            hashAlgorithm: 'SHA512',
+        });
+
+        // Create dates
+        const now = getDateInGMT7(new Date());
+        const tomorrow = getDateInGMT7(new Date(Date.now() + 24 * 60 * 60 * 1000));
+        const createDate = vnpayDateFormat(now);
+        const expireDate = vnpayDateFormat(tomorrow);
+
+        const txnRef = `${bookingId}_${Date.now()}`;
+
+        // Build payment URL using vnpay library method
+        const paymentUrl = await vnpay.buildPaymentUrl({
+            vnp_Amount: Number(amount), // Library will multiply by 100
+            vnp_IpAddr: ipAddr || '127.0.0.1',
+            vnp_TxnRef: txnRef,
+            vnp_OrderInfo: orderInfo || `Thanh toan don hang ${bookingId}`,
+            vnp_ReturnUrl: `${env.CLIENT_URL}/payment/vnpay-callback`,
+            vnp_CreateDate: createDate,
+            vnp_ExpireDate: expireDate,
+        });
+
+        // Save payment record
+        await env.DB.prepare(`
+            INSERT INTO payments (booking_id, amount, payment_method, transaction_id, payment_status)
+            VALUES (?, ?, ?, ?, ?)
+        `).bind(bookingId, amount, 'vnpay', txnRef, 'pending').run();
+
+        console.log('VNPay Payment URL created:', paymentUrl);
+        console.log('Transaction Ref:', txnRef);
+
+        return {
+            success: true,
+            paymentUrl,
+            transactionRef: txnRef,
+        };
+    } catch (error) {
+        console.error('VNPay Payment Creation Error:', error);
+        return {
+            error: 'Failed to create VNPay payment URL',
+            details: error.message
+        };
     }
-
-    // VNPay configuration - should be in environment variables
-    const VNPAY_CONFIG = {
-        TMN_CODE: env.VNPAY_TMN_CODE || 'DEMO',
-        HASH_SECRET: env.VNPAY_HASH_SECRET || 'DEMOSECRET',
-        URL: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
-        RETURN_URL: `${env.CLIENT_URL || 'http://localhost:5173'}/payment/vnpay-callback`,
-    };
-
-    // Create date in format: yyyyMMddHHmmss
-    const now = new Date();
-    const createDate = now.toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
-
-    // Expiry: 15 minutes from now
-    const expireDate = new Date(now.getTime() + 15 * 60 * 1000)
-        .toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
-
-    // Build VNPay parameters
-    const vnpParams = {
-        vnp_Version: '2.1.0',
-        vnp_Command: 'pay',
-        vnp_TmnCode: VNPAY_CONFIG.TMN_CODE,
-        vnp_Amount: Math.round(amount * 100), // Convert to smallest unit
-        vnp_CurrCode: 'VND',
-        vnp_TxnRef: `BK${bookingId}_${Date.now()}`,
-        vnp_OrderInfo: orderInfo || `Thanh toan dat ve ${bookingId}`,
-        vnp_OrderType: 'other',
-        vnp_Locale: 'vn',
-        vnp_ReturnUrl: VNPAY_CONFIG.RETURN_URL,
-        vnp_IpAddr: ipAddr || '127.0.0.1',
-        vnp_CreateDate: createDate,
-        vnp_ExpireDate: expireDate,
-    };
-
-    // Sort parameters
-    const sortedParams = Object.keys(vnpParams).sort().reduce((acc, key) => {
-        acc[key] = vnpParams[key];
-        return acc;
-    }, {});
-
-    // Create signature data
-    const signData = Object.keys(sortedParams)
-        .map(key => `${key}=${sortedParams[key]}`)
-        .join('&');
-
-    // Generate signature using Web Crypto API (Cloudflare Workers compatible)
-    const encoder = new TextEncoder();
-    const keyData = encoder.encode(VNPAY_CONFIG.HASH_SECRET);
-    const msgData = encoder.encode(signData);
-
-    const key = await crypto.subtle.importKey(
-        'raw',
-        keyData,
-        { name: 'HMAC', hash: 'SHA-512' },
-        false,
-        ['sign']
-    );
-
-    const signature = await crypto.subtle.sign('HMAC', key, msgData);
-    const hashArray = Array.from(new Uint8Array(signature));
-    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    sortedParams.vnp_SecureHash = hashHex;
-
-    // Build payment URL
-    const queryString = Object.keys(sortedParams)
-        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(sortedParams[key])}`)
-        .join('&');
-
-    const paymentUrl = `${VNPAY_CONFIG.URL}?${queryString}`;
-
-    // Save payment record
-    await env.DB.prepare(`
-        INSERT INTO payments (booking_id, amount, payment_method, transaction_id, payment_status)
-        VALUES (?, ?, ?, ?, ?)
-    `).bind(bookingId, amount, 'vnpay', vnpParams.vnp_TxnRef, 'pending').run();
-
-    return {
-        success: true,
-        paymentUrl,
-        transactionRef: vnpParams.vnp_TxnRef,
-    };
 }
 
 async function handleVNPayCallback(env, url) {
@@ -2130,52 +2198,32 @@ async function handleVNPayCallback(env, url) {
         vnpParams[key] = value;
     }
 
-    const {
-        vnp_TxnRef,
-        vnp_Amount,
-        vnp_ResponseCode,
-        vnp_TransactionNo,
-        vnp_SecureHash,
-        vnp_TransactionStatus,
-    } = vnpParams;
+    console.log('VNPay Callback - Response Code:', vnpParams.vnp_ResponseCode);
+    console.log('VNPay Callback - Transaction Ref:', vnpParams.vnp_TxnRef);
 
-    // Verify signature
-    const paramsToVerify = { ...vnpParams };
-    delete paramsToVerify.vnp_SecureHash;
-    delete paramsToVerify.vnp_SecureHashType;
+    // Initialize VNPay để verify
+    const vnpay = new VNPay({
+        tmnCode: env.VNPAY_TMN_CODE,
+        secureSecret: env.VNPAY_HASH_SECRET,
+        vnpayHost: 'https://sandbox.vnpayment.vn',
+        testMode: true,
+        hashAlgorithm: 'SHA512',
+    });
 
-    const sortedParams = Object.keys(paramsToVerify).sort().reduce((acc, key) => {
-        acc[key] = paramsToVerify[key];
-        return acc;
-    }, {});
+    // Verify return URL using vnpay library method
+    const verifyResult = await vnpay.verifyReturnUrl(vnpParams);
 
-    const signData = Object.keys(sortedParams)
-        .map(key => `${key}=${sortedParams[key]}`)
-        .join('&');
+    console.log('Verification Result:', verifyResult);
 
-    const HASH_SECRET = env.VNPAY_HASH_SECRET || 'DEMOSECRET';
-    const encoder = new TextEncoder();
-    const keyData = encoder.encode(HASH_SECRET);
-    const msgData = encoder.encode(signData);
-
-    const key = await crypto.subtle.importKey(
-        'raw',
-        keyData,
-        { name: 'HMAC', hash: 'SHA-512' },
-        false,
-        ['sign']
-    );
-
-    const signature = await crypto.subtle.sign('HMAC', key, msgData);
-    const hashArray = Array.from(new Uint8Array(signature));
-    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    const isValidSignature = hashHex === vnp_SecureHash;
-    const isSuccess = vnp_ResponseCode === '00' && vnp_TransactionStatus === '00';
-
-    if (!isValidSignature) {
+    if (!verifyResult.isVerified) {
         return { error: 'Invalid signature', success: false };
     }
+
+    const isSuccess = verifyResult.isSuccess;
+    const vnp_TxnRef = vnpParams.vnp_TxnRef;
+    const vnp_Amount = vnpParams.vnp_Amount;
+    const vnp_ResponseCode = vnpParams.vnp_ResponseCode;
+    const vnp_TransactionNo = vnpParams.vnp_TransactionNo;
 
     // Update payment status
     const paymentStatus = isSuccess ? 'completed' : 'failed';
@@ -2203,38 +2251,64 @@ async function handleVNPayCallback(env, url) {
                     updated_at = CURRENT_TIMESTAMP
                 WHERE id = ?
             `).bind(payment.booking_id).run();
+
+            // Send payment confirmation email
+            try {
+                const bookingDetails = await env.DB.prepare(`
+                    SELECT b.*, s.show_date, s.show_time,
+                           m.title as movie_title,
+                           sc.name as screen_name,
+                           u.email as user_email, u.full_name as user_name
+                    FROM bookings b
+                    JOIN showtimes s ON b.showtime_id = s.id
+                    JOIN movies m ON s.movie_id = m.id
+                    JOIN screens sc ON s.screen_id = sc.id
+                    LEFT JOIN users u ON b.user_id = u.id
+                    WHERE b.id = ?
+                `).bind(payment.booking_id).first();
+
+                if (bookingDetails && bookingDetails.user_email) {
+                    const booking = {
+                        movieTitle: bookingDetails.movie_title,
+                        showDate: bookingDetails.show_date,
+                        showTime: bookingDetails.show_time,
+                        screenName: bookingDetails.screen_name,
+                        seats: JSON.parse(bookingDetails.seats || '[]'),
+                        totalPrice: bookingDetails.total_price,
+                        bookingCode: bookingDetails.booking_code,
+                    };
+
+                    const paymentInfo = {
+                        transactionNo: vnp_TransactionNo,
+                    };
+
+                    const emailTemplate = getPaymentConfirmationEmailTemplate(booking, paymentInfo);
+
+                    sendEmail(env, {
+                        to: bookingDetails.user_email,
+                        subject: emailTemplate.subject,
+                        html: emailTemplate.html,
+                        text: emailTemplate.text,
+                    }).catch(err => console.error('Failed to send payment confirmation email:', err));
+                }
+            } catch (emailError) {
+                console.error('Error sending payment confirmation email:', emailError);
+            }
         }
     }
 
     return {
         success: isSuccess,
-        isValidSignature,
+        isValidSignature: verifyResult.isVerified,
         orderId: vnp_TxnRef,
         amount,
         responseCode: vnp_ResponseCode,
         transactionNo: vnp_TransactionNo,
-        message: getVNPayMessage(vnp_ResponseCode),
+        message: verifyResult.message,
     };
 }
 
-function getVNPayMessage(responseCode) {
-    const messages = {
-        '00': 'Giao dịch thành công',
-        '07': 'Trừ tiền thành công. Giao dịch bị nghi ngờ',
-        '09': 'Thẻ chưa đăng ký InternetBanking',
-        '10': 'Xác thực thông tin thẻ không đúng quá 3 lần',
-        '11': 'Hết hạn chờ thanh toán',
-        '12': 'Thẻ bị khóa',
-        '13': 'Nhập sai OTP',
-        '24': 'Khách hàng hủy giao dịch',
-        '51': 'Tài khoản không đủ số dư',
-        '65': 'Vượt quá hạn mức giao dịch',
-        '75': 'Ngân hàng đang bảo trì',
-        '79': 'Nhập sai mật khẩu quá số lần quy định',
-        '99': 'Lỗi không xác định',
-    };
-    return messages[responseCode] || 'Lỗi không xác định';
-}
+// getVNPayMessage đã có trong VNPay class, không cần duplicate
 
 // Ratings handlers
 async function getRatings(env, url) {

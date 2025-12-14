@@ -1,1 +1,0 @@
-export {default as MainLayout} from '../components/Layout/MainLayout';

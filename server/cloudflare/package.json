@@ -15,5 +15,8 @@
     "api"
   ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "vnpay": "^2.4.4"
+  }
 }

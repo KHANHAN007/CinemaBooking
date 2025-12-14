@@ -28,6 +28,7 @@ const ShowtimeSelector = ({ movieId, movie }: ShowtimeSelectorProps) => {
     const [loading, setLoading] = useState(false);
     const [timeLeft, setTimeLeft] = useState<number>(600); // 10 phút = 600 giây
     const [pricing, setPricing] = useState<{ standard: number; vip: number; couple: number } | null>(null);
+    const [loadingPricing, setLoadingPricing] = useState(false);
     const [showLoginModal, setShowLoginModal] = useState(false);
 
     useEffect(() => {
@@ -109,7 +110,12 @@ const ShowtimeSelector = ({ movieId, movie }: ShowtimeSelectorProps) => {
     };
 
     const handleSeatClick = (seatId: string) => {
-        if (!pricing || !selectedShowtime) return;
+        if (!selectedShowtime) return;
+
+        if (!pricing) {
+            message.warning('Đang tải giá vé, vui lòng đợi...');
+            return;
+        }
 
         const config = getScreenConfig(selectedShowtime.screenId);
         const { vipRows, coupleRows } = config;
@@ -124,6 +130,7 @@ const ShowtimeSelector = ({ movieId, movie }: ShowtimeSelectorProps) => {
             seatType = 'vip';
             seatPrice = pricing.vip;
         }
+
         toggleSeat({
             id: seatId,
             row: row,
@@ -164,11 +171,15 @@ const ShowtimeSelector = ({ movieId, movie }: ShowtimeSelectorProps) => {
 
     const loadPricing = async (showtimeId: number) => {
         try {
+            setLoadingPricing(true);
             const res = await showtimesApi.getPricing(showtimeId);
             setPricing(res.data.prices);
         } catch (error) {
             console.error('Error loading pricing:', error);
-            setPricing({ standard: 70000, vip: 84000, couple: 91000 });
+            message.error('Không thể tải giá vé. Vui lòng thử lại.');
+            setPricing(null);
+        } finally {
+            setLoadingPricing(false);
         }
     };
 
@@ -389,88 +400,102 @@ const ShowtimeSelector = ({ movieId, movie }: ShowtimeSelectorProps) => {
                                     <div className="screen-text">Phòng chiếu số {selectedShowtime.screenId}</div>
                                 </div>
 
-                                <div className="seat-grid">
-                                    {seatLayout.map((rowData) => (
-                                        <div key={rowData.row} className="seat-row">
-                                            <div className="seats">
-                                                {rowData.seats.map((seat, index) => {
-                                                    if (seat === null) {
-                                                        return <div key={`${rowData.row}-aisle-${index}`} className="seat-aisle"></div>;
-                                                    }
+                                {loadingPricing ? (
+                                    <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+                                        <Spin size="large" />
+                                        <div style={{ marginTop: '16px', fontSize: '14px' }}>Đang tải giá vé...</div>
+                                    </div>
+                                ) : !pricing ? (
+                                    <div style={{ textAlign: 'center', padding: '40px', color: '#EF4444' }}>
+                                        <div style={{ fontSize: '16px', fontWeight: 600 }}>Không thể tải giá vé</div>
+                                        <div style={{ marginTop: '8px', fontSize: '14px' }}>Vui lòng chọn lại suất chiếu</div>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div className="seat-grid">
+                                            {seatLayout.map((rowData) => (
+                                                <div key={rowData.row} className="seat-row">
+                                                    <div className="seats">
+                                                        {rowData.seats.map((seat, index) => {
+                                                            if (seat === null) {
+                                                                return <div key={`${rowData.row}-aisle-${index}`} className="seat-aisle"></div>;
+                                                            }
 
-                                                    return (
-                                                        <button
-                                                            key={seat.id}
-                                                            className={`seat ${seat.type} ${seat.status} ${isSeatSelected(seat.id) ? 'selected' : ''}`}
-                                                            onClick={() => seat.status === 'available' && handleSeatClick(seat.id)}
-                                                            disabled={seat.status === 'booked'}
-                                                        >
-                                                            {seat.id}
-                                                        </button>
-                                                    );
-                                                })}
+                                                            return (
+                                                                <button
+                                                                    key={seat.id}
+                                                                    className={`seat ${seat.type} ${seat.status} ${isSeatSelected(seat.id) ? 'selected' : ''}`}
+                                                                    onClick={() => seat.status === 'available' && handleSeatClick(seat.id)}
+                                                                    disabled={seat.status === 'booked'}
+                                                                >
+                                                                    {seat.id}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div className="seat-legend">
+                                            <div className="legend-item">
+                                                <span className="legend-box booked"></span>
+                                                <span>Đã đặt</span>
+                                            </div>
+                                            <div className="legend-item">
+                                                <span className="legend-box selected"></span>
+                                                <span>Chế bán chọn</span>
+                                            </div>
+                                            <div className="legend-item">
+                                                <span className="legend-box standard"></span>
+                                                <span>Chế thường</span>
+                                            </div>
+                                            <div className="legend-item">
+                                                <span className="legend-box vip"></span>
+                                                <span>Chế vip</span>
+                                            </div>
+                                            <div className="legend-item">
+                                                <span className="legend-box couple"></span>
+                                                <span>Chế đôi</span>
                                             </div>
                                         </div>
-                                    ))}
-                                </div>
 
-                                <div className="seat-legend">
-                                    <div className="legend-item">
-                                        <span className="legend-box booked"></span>
-                                        <span>Đã đặt</span>
-                                    </div>
-                                    <div className="legend-item">
-                                        <span className="legend-box selected"></span>
-                                        <span>Chế bán chọn</span>
-                                    </div>
-                                    <div className="legend-item">
-                                        <span className="legend-box standard"></span>
-                                        <span>Chế thường</span>
-                                    </div>
-                                    <div className="legend-item">
-                                        <span className="legend-box vip"></span>
-                                        <span>Chế vip</span>
-                                    </div>
-                                    <div className="legend-item">
-                                        <span className="legend-box couple"></span>
-                                        <span>Chế đôi</span>
-                                    </div>
-                                </div>
-
-                                <div className="booking-summary">
-                                    <div className="summary-info">
-                                        <span style={{
-                                            color: '#ffffffd5', fontFamily: 'montserrat, sans-serif', fontSize: 16, lineHeight: '24px',
-                                        }}>Ghế đã chọn: </span>
-                                        <span className="selected-seats-text">
-                                            {selectedSeats.length > 0 ? selectedSeats.map(s => s.id).join(', ') : 'Chưa chọn ghế'}
-                                        </span>
-                                        <p>Tổng tiền: <strong style={{ color: '#ED2C34' }}>{totalPrice.toLocaleString('vi-VN')}đ</strong></p>
-                                    </div>
-                                    <div className='buttons-pay'>
-                                        <Button
-                                            size="large"
-                                            onClick={() => {
-                                                setSelectedShowtime(null);
-                                                clearSeats();
-                                                setBookedSeats([]);
-                                                setPricing(null);
-                                            }}
-                                            className='btn-back'
-                                        >
-                                            Quay lại
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            size="large"
-                                            onClick={handleConfirmBooking}
-                                            disabled={selectedSeats.length === 0}
-                                            className='btn-pay'
-                                        >
-                                            Thanh toán
-                                        </Button>
-                                    </div>
-                                </div>
+                                        <div className="booking-summary">
+                                            <div className="summary-info">
+                                                <span style={{
+                                                    color: '#ffffffd5', fontFamily: 'montserrat, sans-serif', fontSize: 16, lineHeight: '24px',
+                                                }}>Ghế đã chọn: </span>
+                                                <span className="selected-seats-text">
+                                                    {selectedSeats.length > 0 ? selectedSeats.map(s => s.id).join(', ') : 'Chưa chọn ghế'}
+                                                </span>
+                                                <p>Tổng tiền: <strong style={{ color: '#ED2C34' }}>{totalPrice.toLocaleString('vi-VN')}đ</strong></p>
+                                            </div>
+                                            <div className='buttons-pay'>
+                                                <Button
+                                                    size="large"
+                                                    onClick={() => {
+                                                        setSelectedShowtime(null);
+                                                        clearSeats();
+                                                        setBookedSeats([]);
+                                                        setPricing(null);
+                                                    }}
+                                                    className='btn-back'
+                                                >
+                                                    Quay lại
+                                                </Button>
+                                                <Button
+                                                    type="primary"
+                                                    size="large"
+                                                    onClick={handleConfirmBooking}
+                                                    disabled={selectedSeats.length === 0}
+                                                    className='btn-pay'
+                                                >
+                                                    Thanh toán
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         )
                     }

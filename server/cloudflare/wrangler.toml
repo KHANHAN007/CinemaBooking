@@ -18,9 +18,10 @@ bucket_name = "cinema-images"
 ENVIRONMENT = "production"
 API_VERSION = "v1"
 R2_PUBLIC_URL = "https://pub-2507ca1afc7f4c76ae691d1351eca66e.r2.dev"
-CLIENT_URL = "https://client-m68cityil-ans-projects-e11b7aad.vercel.app"
+CLIENT_URL = "https://cinema-booking-orcin.vercel.app"
 VNPAY_TMN_CODE = "CWTCQ71Q"
 VNPAY_HASH_SECRET = "MNYSJSSI8VVXY7ODCWVJVY1YYVGJYL1I"
+EMAIL_FROM = "noreply@cinema-booking.com"
 
 # Cron triggers (optional)
 [triggers]

@@ -87,11 +87,12 @@ export const useBookingStore = create<BookingState>()(
         const { selectedSeats } = get();
         if (!selectedSeats.find(s => s.id === seat.id)) {
           const newSeats = [...selectedSeats, seat];
-          const total = get().calculateSeatsTotal();
+          const seatsTotal = newSeats.reduce((sum, s) => sum + (s.price || 0), 0);
+          const totalPrice = seatsTotal + get().calculateCombosTotal();
           set({
             selectedSeats: newSeats,
-            seatsTotal: total,
-            totalPrice: get().calculateTotalPrice()
+            seatsTotal,
+            totalPrice
           });
         }
       },
@@ -234,11 +235,16 @@ export const useBookingStore = create<BookingState>()(
 
       getBookingData: () => {
         const state = get();
+        // Always recalculate totalPrice from seats to ensure accuracy
+        const seatsTotal = state.selectedSeats.reduce((sum, seat) => sum + (seat.price || 0), 0);
+        const combosTotal = state.selectedCombos.reduce((sum, combo) => sum + (combo.price * combo.quantity), 0);
+        const calculatedTotal = seatsTotal + combosTotal;
+
         return {
           showtime: state.selectedShowtime,
           seats: state.selectedSeats,
           movie: state.selectedMovie,
-          totalPrice: state.totalPrice,
+          totalPrice: calculatedTotal,
         };
       },
     }),

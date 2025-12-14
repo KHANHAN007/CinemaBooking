@@ -7,13 +7,15 @@ import { Suspense, useEffect } from 'react';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import UserLayout from './components/Layout/UserLayout';
-import { PaymentPage, PaymentSuccessPage, RegisterPage, VNPayCallbackPage } from './routes';
+import { PaymentPage, PaymentSuccessPage, RegisterPage } from './routes';
 import MoviesPage from './pages/MoviesPage';
 import MovieDetailPage from './pages/MovieDetailPage';
 import NewsPage from './pages/NewsPage';
 import PromotionsPage from './pages/PromotionsPage';
 import TicketPricePage from './pages/TicketPricePage';
 import FestivalsPage from './pages/FestivalsPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
+import CheckEmailPage from './pages/CheckEmailPage';
 import ScrollToTop from './components/Layout/ScrollToTop';
 import { PrivateRoute } from './components/Auth/ProtectedRoute';
 
@@ -80,6 +82,8 @@ function App() {
                                 {/* Auth routes - no header/footer */}
                                 <Route path="/login" element={<LoginPage />} />
                                 <Route path="/register" element={<RegisterPage />} />
+                                <Route path="/verify-email" element={<VerifyEmailPage />} />
+                                <Route path="/check-email" element={<CheckEmailPage />} />
 
                                 {/* Main routes - with header/footer */}
                                 <Route path="/" element={<UserLayout />}>
@@ -108,7 +112,7 @@ function App() {
                                             </PrivateRoute>
                                         }
                                     />
-                                    <Route path="payment/vnpay-callback" element={<VNPayCallbackPage />} />
+                                    <Route path="payment/vnpay-callback" element={<PaymentSuccessPage />} />
                                 </Route>
                             </Routes>
                         </Suspense>

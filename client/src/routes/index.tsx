@@ -5,7 +5,6 @@ export const LoginPage = lazy(() => import('@pages/LoginPage'));
 export const RegisterPage = lazy(() => import('@pages/RegisterPage'));
 export const PaymentPage = lazy(() => import('@pages/PaymentPage'));
 export const PaymentSuccessPage = lazy(() => import('@pages/PaymentSuccessPage'));
-export const VNPayCallbackPage = lazy(() => import('@pages/VNPayCallbackPage'));
 
 export const ROUTE_PATHS = {
     HOME: '/',
@@ -61,7 +60,7 @@ export const routeConfig = [
     },
     {
         path: ROUTE_PATHS.VNPAY_CALLBACK,
-        component: VNPayCallbackPage,
+        component: PaymentSuccessPage,
     },
 ];
 

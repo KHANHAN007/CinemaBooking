@@ -53,21 +53,26 @@ function RegisterPage() {
                 status: 'active',
             });
 
-            const { user, token } = response.data;
-            setAuth(user, token);
-            message.success('Đăng ký thành công! Chào mừng bạn đến với NCC Cinema');
-
-            // Check if there's a return URL from modal
-            const returnUrl = location.state?.returnUrl;
-
-            if (returnUrl) {
-                navigate(returnUrl, { replace: true });
-            } else {
-                navigate(ROUTES.HOME);
-            }
+            // Redirect to check email page
+            navigate('/check-email', {
+                state: { email: values.email },
+                replace: true
+            });
         } catch (error: any) {
             console.error('Register error:', error);
-            message.error(error.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại.');
+            const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại.';
+
+            // If error is about duplicate email, show it under email field
+            if (errorMessage.includes('Email này đã được đăng ký') || errorMessage.includes('email')) {
+                form.setFields([
+                    {
+                        name: 'email',
+                        errors: [errorMessage],
+                    },
+                ]);
+            } else {
+                message.error(errorMessage);
+            }
         } finally {
             setLoading(false);
         }
