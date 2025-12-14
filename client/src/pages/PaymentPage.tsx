@@ -80,12 +80,14 @@ const PaymentPage = () => {
         totalPrice: bookingData.totalPrice,
         paymentMethod: values.paymentMethod,
         bookingStatus: (isOnlinePayment ? 'pending' : 'confirmed') as 'pending' | 'confirmed',
-        paymentStatus: (isOnlinePayment ? 'pending' : 'paid') as 'pending' | 'paid',
+        paymentStatus: (isOnlinePayment ? 'pending' : 'completed') as 'pending' | 'completed',
         bookingDate: new Date().toISOString(),
         bookingCode: `BK${Date.now()}`,
       };
 
+      console.log('Booking Payload:', bookingPayload);
       const bookingRes = await bookingsApi.create(bookingPayload);
+      console.log('Booking Response:', bookingRes.data);
       const booking = bookingRes.data;
 
       // Handle VNPay payment
@@ -100,6 +102,7 @@ const PaymentPage = () => {
           });
 
           if (vnpayRes.data.success && vnpayRes.data.paymentUrl) {
+            // Redirect to VNPay payment page
             window.location.href = vnpayRes.data.paymentUrl;
             return;
           } else {
@@ -113,8 +116,19 @@ const PaymentPage = () => {
         }
       }
 
-      // For offline payments - booking already created with paymentStatus='paid'
-      // Release seat locks
+      // For other payment methods (offline/cash)
+      const paymentPayload = {
+        bookingId: booking.id,
+        method: values.paymentMethod,
+        amount: bookingData.totalPrice,
+        status: 'completed' as const,
+        transactionId: `TXN${Date.now()}`,
+        paymentDate: new Date().toISOString(),
+      };
+
+      await paymentsApi.create(paymentPayload);
+
+      // Release seat locks after successful booking
       try {
         await seatLockApi.unlockSeats({
           showtimeId: bookingData.showtime!.id,
@@ -122,9 +136,11 @@ const PaymentPage = () => {
         });
       } catch (unlockError) {
         console.error('Failed to release locks:', unlockError);
+        // Don't fail the booking if unlock fails
       }
 
       message.success('Đặt vé thành công!');
+      clearBooking();
       navigate(ROUTES.PAYMENT_SUCCESS, { state: { booking } });
     } catch (error) {
       console.error('Payment error:', error);

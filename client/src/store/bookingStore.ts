@@ -234,13 +234,11 @@ export const useBookingStore = create<BookingState>()(
 
       getBookingData: () => {
         const state = get();
-        // Recalculate totalPrice in case it's 0 after rehydration
-        const totalPrice = state.totalPrice || state.calculateTotalPrice();
         return {
           showtime: state.selectedShowtime,
           seats: state.selectedSeats,
           movie: state.selectedMovie,
-          totalPrice: totalPrice,
+          totalPrice: state.totalPrice,
         };
       },
     }),
@@ -250,10 +248,7 @@ export const useBookingStore = create<BookingState>()(
         selectedMovie: state.selectedMovie,
         selectedShowtime: state.selectedShowtime,
         selectedSeats: state.selectedSeats,
-        seatsTotal: state.seatsTotal,
         selectedCombos: state.selectedCombos,
-        combosTotal: state.combosTotal,
-        totalPrice: state.totalPrice,
         bookingStartTime: state.bookingStartTime,
         bookingExpiry: state.bookingExpiry,
       }),
